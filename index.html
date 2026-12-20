@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>局部解剖学 · 310 题练习</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --ink:#182433; --muted:#65758a; --line:#e1e8ef;
+    --blue:#2f74b5; --blue-soft:#eaf3fc;
+    --green:#0e7a3d; --green-bg:#eaf8ef; --green-border:#22a05a;
+    --red:#c0293a; --red-bg:#fdeef0; --red-border:#dc4c59;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(15,40,70,.05),0 8px 24px rgba(15,40,70,.06);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(47,116,181,.35);outline-offset:2px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;background:
+    radial-gradient(900px 340px at 88% -10%,rgba(88,208,196,.38),transparent 62%),
+    radial-gradient(700px 300px at -5% 110%,rgba(84,154,255,.28),transparent 60%),
+    linear-gradient(135deg,#0b3454 0%,#0c4f66 52%,#0e6b63 100%);}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent,#000 35%,#000 70%,transparent)}
+  .hero-inner{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:26px 20px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+  .eyebrow{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:#a9e3db;font-weight:700}
+  .hero h1{margin:4px 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.2;letter-spacing:.01em;font-weight:800}
+  .hero-sub{margin:0;color:#cfe8ee;font-size:14.5px}
+  .hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{min-width:132px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px)}
+  .stat-num{display:block;font-size:24px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+  .stat-num .stat-total{font-size:13px;font-weight:600;color:#b9dbe6}
+  .stat-label{display:block;font-size:12px;color:#bfe0e8;margin-top:1px}
+  .hero-progress{position:relative;height:5px;background:rgba(255,255,255,.15)}
+  .hero-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#62e3c8,#9be7a8);transition:width .35s ease;border-radius:0 3px 3px 0}
+
+  /* ---------- sticky toolbar ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(15,40,70,.05)}
+  .topbar-inner{max-width:1060px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .search-wrap{position:relative;flex:1 1 320px;min-width:220px;display:flex;align-items:center}
+  .search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.6;pointer-events:none}
+  #search{width:100%;height:42px;padding:0 38px 0 38px;border:1.5px solid #cfdae7;border-radius:11px;background:#f8fafc;font-size:15px;color:var(--ink);font-family:inherit;transition:.15s;appearance:none;-webkit-appearance:none}
+  #search::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+  #search::placeholder{color:#8595a8}
+  #search:focus{outline:none;border-color:#3e85c6;background:#fff;box-shadow:0 0 0 3px rgba(62,133,198,.15)}
+  .search-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:#e8eef5;color:#4a5c70;font-size:13px;line-height:1;cursor:pointer}
+  .search-clear:hover{background:#dbe5ef}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .save-note{font-size:12.5px;color:var(--muted);max-width:280px;overflow-wrap:anywhere}
+  .save-note.saved{color:#137f4a}
+  .save-note.error{color:#b42318;font-weight:600}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 15px;border-radius:10px;border:1px solid transparent;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .08s,box-shadow .15s,background .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,#2b7fc1,#1766a4);color:#fff;box-shadow:0 3px 10px rgba(23,102,164,.28)}
+  .btn-primary:hover{background:linear-gradient(180deg,#318ad0,#1a6eaf)}
+  .btn-danger{background:#fff;color:#b42333;border-color:#efc6cb}
+  .btn-danger:hover{background:#fdf0f1;border-color:#e5a0a7}
+  .btn-danger-solid{background:#c62d3e;color:#fff;box-shadow:0 3px 10px rgba(198,45,62,.25)}
+  .btn-danger-solid:hover{background:#b02232}
+  .btn-ghost{background:#fff;color:#334155;border-color:#d5dee8}
+  .btn-ghost:hover{background:#f3f6f9}
+  .flash{animation:pop .55s ease}
+  @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 60px}
+  .result-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 2px 10px;font-size:14px;color:#405168}
+  #result-count{font-weight:800;color:#1b3b5a;font-size:15.5px}
+  .result-line .hint{color:var(--muted);font-size:13px}
+  .type-tools{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .type-tools-title{font-size:13.5px;font-weight:800;color:#2a3f57;margin-bottom:9px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .type-tools-title span{font-weight:500;color:var(--muted);font-size:12.5px}
+  .type-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .type-clear{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border:1px solid #d8e2ec;border-radius:10px;background:#f9fbfd;color:#31465c;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s}
+  .type-clear:hover{border-color:#e2a8ad;background:#fff6f6;color:#a32736}
+  .type-clear .tc-ico{font-size:13px;opacity:.8}
+  .type-clear .tc-count{font-size:11.5px;font-weight:600;color:#687b90;background:#edf2f7;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+  .type-clear:hover .tc-count{background:#fde6e8;color:#9f2a37}
+
+  .empty{margin:28px auto;max-width:560px;text-align:center;background:#fff;border:1px dashed #cfdae6;border-radius:16px;padding:30px 22px;color:#4a5c70}
+  .empty .big{font-size:34px;display:block;margin-bottom:4px}
+  .empty strong{color:#22364a}
+
+  /* ---------- sections ---------- */
+  .section{margin:22px 0 6px}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
+  .sec-title{margin:0;font-size:19px;font-weight:800;letter-spacing:.01em;padding-left:12px;border-left:5px solid var(--blue);line-height:1.35;color:#17324d}
+  .sec-title .sec-range{font-size:12.5px;font-weight:500;color:#6a7b8e;margin-left:5px;letter-spacing:0}
+  .sec-progress{font-size:12px;color:#51657c;background:#e7eef6;padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .section[data-section-type="填空题"] .sec-title{border-left-color:#c8781e}
+  .section[data-section-type="判断题"] .sec-title{border-left-color:#6a55b7}
+  .section[data-section-type="名词解释"] .sec-title{border-left-color:#12877b}
+  .section[data-section-type="论述题"] .sec-title{border-left-color:#ad4a5f}
+  .qlist{display:flex;flex-direction:column;gap:11px}
+
+  /* ---------- question cards ---------- */
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px 14px;box-shadow:0 1px 2px rgba(15,40,70,.03);transition:box-shadow .15s,border-color .15s}
+  .qcard:hover{box-shadow:0 4px 16px rgba(15,40,70,.07);border-color:#d4dfeb}
+  .q-head{display:flex;align-items:flex-start;gap:10px}
+  .q-no{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:26px;padding:0 8px;border-radius:8px;background:#eaf0f7;color:#1f4f77;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;margin-top:2px}
+  .q-stem{font-size:15.8px;line-height:1.8;color:#1a2838;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+  mark{background:#ffef9e;color:inherit;padding:0 2px;border-radius:3px;box-shadow:0 0 0 1px rgba(210,172,40,.25)}
+
+  .options{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .options.tf{flex-direction:row}
+  .options.tf .option{flex:1 1 0;min-width:130px;justify-content:flex-start}
+  .option{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;padding:9px 12px;border:1.5px solid #d7e1ec;border-radius:11px;background:#fafcfe;color:#203042;font-size:15px;line-height:1.6;cursor:pointer;transition:border-color .12s,background .12s,box-shadow .12s;position:relative}
+  .option:hover{border-color:#6aa5d8;background:#f3f9ff}
+  .option:active{transform:translateY(1px)}
+  .option .letter{flex:none;display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#e7eef6;color:#27567e;font-size:12.5px;font-weight:800;margin-top:1px;transition:.12s}
+  .option .opt-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  /* 选择/判断：只有被点中的选项着色——选对变绿，选错变红；再点一次取消。不标出其他选项，不弹答案。 */
+  .option.correct{border-color:var(--green-border);background:var(--green-bg);color:#0a552b;box-shadow:inset 0 0 0 1px rgba(34,160,90,.18)}
+  .option.correct .letter{background:var(--green-border);color:#fff}
+  .option.correct:hover{border-color:#168c4a;background:#e3f5ea}
+  .option.wrong{border-color:var(--red-border);background:var(--red-bg);color:#7f1620;box-shadow:inset 0 0 0 1px rgba(220,76,89,.18)}
+  .option.wrong .letter{background:var(--red-border);color:#fff}
+  .option.wrong:hover{border-color:#bd2c3b;background:#fbe4e7}
+  .sr-only{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0 0 0 0) !important;white-space:nowrap !important;border:0 !important}
+
+  .answer-box{display:none;margin-top:11px;padding:10px 13px;border-radius:9px;background:#edf9f1;border:1px solid #bfe4cd;border-left:4px solid #1b9a5a;color:#0c4a28;font-size:15px;line-height:1.75;white-space:normal;overflow-wrap:anywhere}
+  .answer-box.show{display:block;animation:fadein .18s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+  .ans-label{font-weight:800;color:#0b6635}
+  .ans-text{white-space:pre-wrap;overflow-wrap:anywhere}
+  .reveal-box{background:#f2fbf5}
+
+  /* ---------- text question ---------- */
+  .text-answer{margin-top:11px}
+  .answer-input{display:block;width:100%;min-height:44px;padding:9px 12px;border:1.5px solid #d2dde9;border-radius:10px;background:#fafcfe;color:#172433;font:inherit;font-size:15px;line-height:1.7;resize:none;overflow:hidden;transition:border-color .12s,box-shadow .12s,background .12s}
+  .answer-input:hover{border-color:#aac6e0}
+  .answer-input:focus{outline:none;border-color:#3e85c6;background:#fff;box-shadow:0 0 0 3px rgba(62,133,198,.14)}
+  .answer-input::placeholder{color:#8c9bae}
+  .answer-input.mid{min-height:100px}
+  .answer-input.big{min-height:132px}
+  .reveal-row{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .answer-toggle{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #bcd3ea;background:#f4f9ff;color:#155b94;font-size:13px;font-weight:600;cursor:pointer;transition:.14s}
+  .answer-toggle:hover{background:#e7f2fd;border-color:#99bfe4}
+  .answer-toggle.open{background:#e9f7ef;border-color:#98d1ac;color:#0e6739}
+  .answer-toggle.open:hover{background:#dcf1e4}
+
+  .foot{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:#75869a;font-size:12.5px;line-height:1.8}
+  .foot strong{color:#455b72}
+
+  /* ---------- confirm dialog ---------- */
+  .overlay{position:fixed;inset:0;z-index:100;background:rgba(12,24,40,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
+  .dialog{width:min(460px,100%);background:#fff;border-radius:18px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(5,20,40,.35);animation:dialogin .16s ease}
+  @keyframes dialogin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .dialog-icon{width:42px;height:42px;border-radius:50%;background:#fff1f2;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:6px}
+  .dialog h3{margin:0 0 8px;font-size:18px;color:#172a3e}
+  .dialog p{margin:0;color:#4b5d70;font-size:14.5px;line-height:1.7}
+  .dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+
+  @media (max-width:640px){
+    .hero-inner{padding:20px 16px 16px;align-items:flex-start}
+    .hero-sub{font-size:13px}
+    .hero-stats{width:100%}
+    .stat{flex:1 1 120px;min-width:0;padding:8px 11px}
+    .stat-num{font-size:20px}
+    .topbar-inner{padding:9px 12px;gap:8px}
+    .search-wrap{flex-basis:100%}
+    .top-actions{width:100%;margin-left:0;justify-content:flex-start}
+    .save-note{flex:1 1 100%;order:3;max-width:none}
+    .btn{height:38px;padding:0 12px;font-size:13.5px}
+    .wrap{padding:14px 11px 44px}
+    .qcard{padding:13px 12px 12px;border-radius:12px}
+    .q-stem{font-size:15px}
+    .sec-title{font-size:17px}
+    .answer-box{font-size:14.5px}
+    .type-clear{font-size:12.5px;height:34px;padding:0 9px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">局部解剖学 · 自测练习</div>
+      <h1>310 题练习</h1>
+      <p class="hero-sub">选择 / 判断即时判对错 · 填空 / 名词解释 / 论述可对照参考答案 · 做题记录只保存在本机浏览器</p>
+    </div>
+    <div class="hero-stats" aria-label="答题进度">
+      <div class="stat"><span class="stat-num"><span id="stat-done">0</span><span class="stat-total"> / 310</span></span><span class="stat-label">已答题目</span></div>
+      <div class="stat"><span class="stat-num" id="stat-right">0</span><span class="stat-label">选对（选择 / 判断）</span></div>
+    </div>
+  </div>
+  <div class="hero-progress" aria-hidden="true"><div class="hero-progress-bar" id="overall-bar"></div></div>
+</header>
+
+<div class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="search-wrap">
+      <span class="search-ico" aria-hidden="true">🔍</span>
+      <input id="search" type="search" inputmode="search" placeholder="输入关键词搜索题目（题干 / 选项 / 答案，多个词用空格分隔）" aria-label="搜索题目" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-clear" id="search-clear" aria-label="清除搜索" title="清除搜索" hidden>✕</button>
+    </div>
+    <div class="top-actions">
+      <span class="save-note" id="save-note" role="status" aria-live="polite">作答会自动暂存到本机浏览器</span>
+      <button type="button" class="btn btn-primary" id="save-btn" title="把当前全部做题记录保存到本机浏览器">💾 临时保存</button>
+      <button type="button" class="btn btn-danger" id="clear-all-btn" title="清空所有题型的做题记录">🧹 一键清空</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="result-line">
+    <span id="result-count" role="status" aria-live="polite">共 310 题</span>
+    <span class="hint">点击选项：选对变绿、选错变红，再点一次可取消。填空 / 名词解释 / 论述请点每题「显示本题答案」。</span>
+  </div>
+
+  <section class="type-tools" aria-label="按题型清空做题记录">
+    <div class="type-tools-title">按题型清空 <span>每个按钮只清空该题型的做题记录，互不影响</span></div>
+    <div class="type-btns" id="type-btns"></div>
+  </section>
+
+  <div class="empty" id="empty-state" hidden>
+    <span class="big" aria-hidden="true">🔎</span>
+    <strong>没有找到包含这些关键词的题目</strong><br>
+    <span>试试换一个关键词，或清除搜索查看全部 310 题。</span>
+  </div>
+
+  <div id="sections"></div>
+
+  <footer class="foot">
+    <strong>说明：</strong>题目与答案为学习通提交后详情页显示的绿色正确答案，原样呈现未作改字。作答记录保存在本机浏览器的本地存储里（同一浏览器再次打开本页即可恢复）；换浏览器或清除浏览器数据会丢失。「一键清空」不可撤销。
+  </footer>
+</main>
+
+<div class="overlay" id="confirm-overlay" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <div class="dialog-icon" aria-hidden="true">⚠️</div>
+    <h3 id="confirm-title">确认清空</h3>
+    <p id="confirm-body"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="confirm-cancel">取消</button>
+      <button type="button" class="btn btn-danger-solid" id="confirm-ok">确定清空</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = [{"no":1,"type":"单选题","stem":"下列结构不位于腮腺内的是：","options":["A. 面神经","B. 颈外动脉","C. 下颌后静脉","D. 迷走神经","E. 耳颞神经"],"answer":"D"},{"no":2,"type":"单选题","stem":"面动脉越过下颌骨下缘处，通常位于咬肌的：","options":["A. 前缘","B. 后缘","C. 内侧","D. 外侧","E. 上方"],"answer":"A"},{"no":3,"type":"单选题","stem":"经卵圆孔出颅的结构是：","options":["A. 眼神经","B. 上颌神经","C. 面神经","D. 下颌神经","E. 舌咽神经"],"answer":"D"},{"no":4,"type":"单选题","stem":"翼点由下列哪些骨会合而成?","options":["A. 额骨、顶骨、颞骨、蝶骨大翼","B. 额骨、顶骨、枕骨、颞骨","C. 顶骨、枕骨、颞骨、蝶骨小翼","D. 额骨、蝶骨大翼、上颌骨、颧骨","E. 颞骨、枕骨、蝶骨大翼、上颌骨"],"answer":"A"},{"no":5,"type":"单选题","stem":"腮腺导管开口于：","options":["A. 下颌第二磨牙相对的颊黏膜","B. 舌下阜","C. 舌下襞","D. 平对上颌第二磨牙的颊黏膜处","E. 硬腭正中"],"answer":"D"},{"no":6,"type":"单选题","stem":"下列不经过海绵窦及其外侧壁的结构是：","options":["A. 颈内动脉","B. 展神经","C. 动眼神经","D. 滑车神经","E. 视神经"],"answer":"E"},{"no":7,"type":"单选题","stem":"帽状腱膜下隙位于：","options":["A. 帽状腱膜内","B. 皮肤与浅筋膜之间","C. 颅骨外膜与颅骨之间","D. 帽状腱膜与颅骨外膜之间","E. 浅筋膜与帽状腱膜之间"],"answer":"D"},{"no":8,"type":"单选题","stem":"面神经出茎乳孔后的分支不包括：","options":["A. 颧支","B. 滑车上神经","C. 颊支","D. 下颌缘支","E. 颞支"],"answer":"B"},{"no":9,"type":"单选题","stem":"上颌神经出颅的部位是：","options":["A. 茎乳孔","B. 卵圆孔","C. 眶上裂","D. 圆孔","E. 破裂孔"],"answer":"D"},{"no":10,"type":"单选题","stem":"面动脉的终末支是：","options":["A. 上颌动脉","B. 枕动脉","C. 舌动脉","D. 颞浅动脉","E. 内眦动脉"],"answer":"E"},{"no":11,"type":"单选题","stem":"颞浅动脉的体表定位在：","options":["A. 颧弓中点","B. 耳屏后方","C. 下颌角前方","D. 眉弓外侧","E. 耳屏前方"],"answer":"E"},{"no":12,"type":"单选题","stem":"穿经海绵窦窦腔内的脑神经是：","options":["A. 上颌神经","B. 三叉神经眼支","C. 展神经","D. 动眼神经","E. 滑车神经"],"answer":"C"},{"no":13,"type":"单选题","stem":"垂体瘤向上压迫视交叉，典型的视野缺损是：","options":["A. 象限盲","B. 同侧偏盲","C. 中心暗点","D. 双鼻侧偏盲","E. 双颞侧偏盲"],"answer":"E"},{"no":14,"type":"单选题","stem":"筛板上的小孔通过：","options":["A. 动眼神经","B. 三叉神经","C. 滑车神经","D. 视神经","E. 嗅神经"],"answer":"E"},{"no":15,"type":"单选题","stem":"颈内动脉经何结构入颅：","options":["A. 卵圆孔","B. 棘孔","C. 圆孔","D. 枕骨大孔","E. 破裂孔"],"answer":"E"},{"no":16,"type":"单选题","stem":"椎动脉经枕骨大孔入颅后，两侧汇合成：","options":["A. 小脑上动脉","B. 大脑中动脉","C. 大脑前动脉","D. 基底动脉","E. 后交通动脉"],"answer":"D"},{"no":17,"type":"单选题","stem":"脑膜中动脉起自：","options":["A. 上颌动脉","B. 枕动脉","C. 面动脉","D. 颈内动脉","E. 颞浅动脉"],"answer":"A"},{"no":18,"type":"单选题","stem":"翼点骨折最易损伤的血管是：","options":["A. 脑膜中动脉前支","B. 上矢状窦","C. 视神经","D. 脑膜中动脉后支","E. 横窦"],"answer":"A"},{"no":19,"type":"单选题","stem":"下颌下三角的内容不包括：","options":["A. 面动脉","B. 舌咽神经","C. 下颌下腺","D. 舌下神经","E. 舌神经"],"answer":"B"},{"no":20,"type":"单选题","stem":"眶上裂通过的结构不包括：","options":["A. 眼神经","B. 上颌神经","C. 滑车神经","D. 展神经","E. 动眼神经"],"answer":"B"},{"no":21,"type":"单选题","stem":"眶下神经穿出的骨孔是：","options":["A. 圆孔","B. 眶下孔","C. 颏孔","D. 卵圆孔","E. 眶上孔"],"answer":"B"},{"no":22,"type":"单选题","stem":"翼腭窝通向颅中窝的孔是：","options":["A. 棘孔","B. 翼管","C. 圆孔","D. 卵圆孔","E. 蝶腭孔"],"answer":"C"},{"no":23,"type":"单选题","stem":"颈内静脉在颈动脉鞘内位于颈总动脉的：","options":["A. 前内侧","B. 后内侧","C. 外侧","D. 正后方","E. 前方"],"answer":"C"},{"no":24,"type":"单选题","stem":"甲状腺手术中，结扎甲状腺下动脉时最应避免损伤：","options":["A. 舌下神经","B. 喉返神经","C. 喉上神经外支","D. 副神经","E. 颈横神经"],"answer":"B"},{"no":25,"type":"单选题","stem":"关于斜角肌间隙的叙述，正确的是：","options":["A. 间隙内有锁骨下静脉通过","B. 由前斜角肌、胸锁乳突肌和第1肋围成","C. 臂丛位于锁骨下动脉的内侧","D. 前斜角肌位于锁骨下动脉的后方","E. 由前斜角肌、中斜角肌和第1肋围成"],"answer":"E"},{"no":26,"type":"单选题","stem":"颈内静脉在颈静脉孔处直接续于：","options":["A. 横窦","B. 乙状窦","C. 岩下窦","D. 面静脉","E. 下颌后静脉"],"answer":"B"},{"no":27,"type":"单选题","stem":"甲状腺上动脉通常起自：","options":["A. 颈内动脉","B. 锁骨下动脉","C. 甲状颈干","D. 颈外动脉","E. 头臂干"],"answer":"D"},{"no":28,"type":"单选题","stem":"分布于耳廓及腮腺表面的颈丛皮支是：","options":["A. 枕小神经","B. 颈横神经","C. 锁骨上神经","D. 膈神经","E. 耳大神经"],"answer":"E"},{"no":29,"type":"单选题","stem":"颈筋膜浅层包绕的结构不包括：","options":["A. 胸锁乳突肌","B. 斜方肌","C. 下颌下腺","D. 腮腺","E. 甲状腺"],"answer":"E"},{"no":30,"type":"单选题","stem":"颈动脉三角的境界不包括：","options":["A. 胸锁乳突肌前缘","B. 锁骨上缘","C. 二腹肌后腹","D. 颈前正中线","E. 肩胛舌骨肌上腹"],"answer":"B"},{"no":31,"type":"单选题","stem":"颈动脉三角内不含的结构是：","options":["A. 迷走神经","B. 颈总动脉","C. 舌下神经","D. 颈内静脉","E. 膈神经"],"answer":"E"},{"no":32,"type":"单选题","stem":"颈外动脉在颈部的分支不包括：","options":["A. 甲状腺上动脉","B. 枕动脉","C. 椎动脉","D. 舌动脉","E. 面动脉"],"answer":"C"},{"no":33,"type":"单选题","stem":"甲状腺下动脉通常起自：","options":["A. 颈外动脉","B. 甲状颈干","C. 锁骨下动脉第一段","D. 主动脉弓","E. 颈内动脉"],"answer":"B"},{"no":34,"type":"单选题","stem":"结扎甲状腺上动脉时应靠近腺体上极，以保护：","options":["A. 喉返神经","B. 喉上神经外支","C. 副神经","D. 喉上神经内支","E. 舌下神经"],"answer":"B"},{"no":35,"type":"单选题","stem":"甲状旁腺通常位于：","options":["A. 颈动脉鞘内","B. 甲状腺侧叶后面","C. 甲状腺锥状叶内","D. 甲状腺侧叶前面","E. 气管前间隙"],"answer":"B"},{"no":36,"type":"单选题","stem":"副神经在颈部支配：","options":["A. 肩胛提肌","B. 胸锁乳突肌和斜方肌","C. 胸骨舌骨肌","D. 舌骨下肌群","E. 前斜角肌"],"answer":"B"},{"no":37,"type":"单选题","stem":"位于前斜角肌表面的结构是：","options":["A. 迷走神经","B. 膈神经","C. 臂丛","D. 锁骨下动脉","E. 颈内静脉"],"answer":"B"},{"no":38,"type":"单选题","stem":"锁骨下动脉第一段的分支不包括：","options":["A. 胸内动脉","B. 肋颈干","C. 椎动脉","D. 甲状颈干","E. 肩胛背动脉"],"answer":"E"},{"no":39,"type":"单选题","stem":"臂丛由哪些脊神经前支组成：","options":["A. C6~T1","B. C3~C7","C. C4~T1","D. C5~T1","E. C5~T2"],"answer":"D"},{"no":40,"type":"单选题","stem":"颈丛位于：","options":["A. 椎前筋膜深面","B. 胸锁乳突肌深面、中斜角肌前方","C. 前斜角肌后方","D. 颈动脉鞘内","E. 锁骨上窝"],"answer":"B"},{"no":41,"type":"单选题","stem":"颈交感干位于：","options":["A. 气管前方","B. 颈动脉鞘内","C. 椎前筋膜深面","D. 前斜角肌表面","E. 胸锁乳突肌表面"],"answer":"C"},{"no":42,"type":"单选题","stem":"胸导管在颈部通常注入：","options":["A. 左锁骨下静脉","B. 右颈静脉角","C. 奇静脉","D. 左颈静脉角","E. 上腔静脉"],"answer":"D"},{"no":43,"type":"单选题","stem":"舌下神经在颈动脉三角内：","options":["A. 越过颈内、外动脉浅面","B. 与迷走神经伴行","C. 穿行颈动脉鞘","D. 经卵圆孔出颅","E. 位于颈内动脉深面"],"answer":"A"},{"no":44,"type":"单选题","stem":"颈动脉鞘内迷走神经通常位于：","options":["A. 颈内静脉外侧","B. 鞘外后方","C. 颈总动脉与颈内静脉之间的后方","D. 颈总动脉内侧","E. 颈总动脉前方"],"answer":"C"},{"no":45,"type":"单选题","stem":"胸膜腔穿刺抽液时，穿刺针应靠近：","options":["A. 上位肋骨下缘","B. 肋间隙中央","C. 下位肋骨上缘","D. 下位肋骨下缘","E. 上位肋骨上缘"],"answer":"C"},{"no":46,"type":"单选题","stem":"胸导管在胸部通常位于：","options":["A. 后纵隔内，脊柱前方","B. 前纵隔内","C. 中纵隔内，心包前方","D. 上纵隔内，主动脉弓前方","E. 胸膜腔内，肺根前方"],"answer":"A"},{"no":47,"type":"单选题","stem":"患者右侧胸腔积液，坐位时液体最先积聚于：","options":["A. 胸膜顶","B. 肺根周围","C. 心包横窦","D. 纵隔内","E. 肋膈隐窝"],"answer":"E"},{"no":48,"type":"单选题","stem":"关于食管胸部的毗邻，错误的是：","options":["A. 前方为气管和心包","B. 全程位于胸膜腔内","C. 左侧与主动脉弓和胸主动脉相邻","D. 右侧与奇静脉相邻","E. 后方为脊柱"],"answer":"B"},{"no":49,"type":"单选题","stem":"心包斜窦位于：","options":["A. 升主动脉和肺动脉干后方","B. 上腔静脉和左心房前方","C. 左心房后方与后部心包之间","D. 右心房前方","E. 肺根前方"],"answer":"C"},{"no":50,"type":"单选题","stem":"关于膈的三个裂孔，正确的是：","options":["A. 腔静脉孔平第10胸椎，食管裂孔平第12胸椎，主动脉裂孔平第8胸椎","B. 三个裂孔均位于中心腱内","C. 食管裂孔内有胸导管通过","D. 腔静脉孔平第8胸椎，食管裂孔平第10胸椎，主动脉裂孔平第12胸椎","E. 三个裂孔均位于膈的左侧"],"answer":"D"},{"no":51,"type":"单选题","stem":"食管胸段的动脉供应主要来自：","options":["A. 甲状腺下动脉","B. 支气管动脉","C. 肋间后动脉","D. 胸主动脉的食管支","E. 胃左动脉"],"answer":"D"},{"no":52,"type":"单选题","stem":"肋间隙内肋间血管神经自上而下的排列通常为：","options":["A. 动脉、静脉、神经","B. 神经、动脉、静脉","C. 静脉、动脉、神经","D. 静脉、神经、动脉","E. 神经、静脉、动脉"],"answer":"C"},{"no":53,"type":"单选题","stem":"关于支气管肺段，正确的是：","options":["A. 肺段内无独立的肺段支气管","B. 每肺段由一条肺段支气管和相应肺组织构成","C. 右肺通常有8个肺段","D. 左肺通常有12个肺段","E. 肺段间无结缔组织分隔"],"answer":"B"},{"no":54,"type":"单选题","stem":"房室结通常位于：","options":["A. 房间隔下部近冠状窦口处","B. 房间隔上部","C. 上腔静脉与右心房交界处","D. 心尖部","E. 右心室流出道"],"answer":"A"},{"no":55,"type":"单选题","stem":"正常肺下界的体表投影，正确的是：","options":["A. 锁骨中线第6肋、腋中线第8肋、肩胛线第10肋","B. 锁骨中线第8肋、腋中线第10肋、肩胛线第12肋","C. 锁骨中线第4肋、腋中线第6肋、肩胛线第8肋","D. 锁骨中线第10肋、腋中线第8肋、肩胛线第6肋","E. 三处均平第8肋"],"answer":"A"},{"no":56,"type":"单选题","stem":"胸导管通常注入：","options":["A. 右静脉角","B. 左静脉角","C. 上腔静脉","D. 奇静脉","E. 左颈内静脉"],"answer":"B"},{"no":57,"type":"单选题","stem":"肋间后动脉通常起自：","options":["A. 腋动脉","B. 胸廓内动脉","C. 胸主动脉","D. 锁骨下动脉","E. 腹主动脉"],"answer":"C"},{"no":58,"type":"单选题","stem":"乳房外侧部的淋巴主要回流至：","options":["A. 胸骨旁淋巴结","B. 胸肌淋巴结","C. 尖淋巴结","D. 锁骨上淋巴结","E. 膈上淋巴结"],"answer":"B"},{"no":59,"type":"单选题","stem":"胸膜顶高出锁骨内侧1/3上缘约：","options":["A. 3~4cm","B. 5~6cm","C. 4~5cm","D. 1~2cm","E. 2~3cm"],"answer":"E"},{"no":60,"type":"单选题","stem":"胸膜腔穿刺抽液常选：","options":["A. 腋前线第5肋间","B. 肩胛线第10肋间","C. 锁骨中线第2肋间","D. 腋中线第4肋间","E. 腋后线第7~8肋间"],"answer":"E"},{"no":61,"type":"单选题","stem":"位于肺根前方的结构是：","options":["A. 膈神经","B. 奇静脉","C. 交感干","D. 胸导管","E. 迷走神经"],"answer":"A"},{"no":62,"type":"单选题","stem":"右肺根内结构自上而下依次为：","options":["A. 支气管、肺动脉、肺静脉","B. 支气管、肺静脉、肺动脉","C. 肺动脉、支气管、肺静脉","D. 肺静脉、肺动脉、支气管","E. 肺动脉、肺静脉、支气管"],"answer":"A"},{"no":63,"type":"单选题","stem":"左肺根内结构自上而下依次为：","options":["A. 肺静脉、肺动脉、支气管","B. 支气管、肺静脉、肺动脉","C. 肺动脉、支气管、肺静脉","D. 支气管、肺动脉、肺静脉","E. 肺静脉、支气管、肺动脉"],"answer":"C"},{"no":64,"type":"单选题","stem":"纵隔四分法划分上、下纵隔的平面是：","options":["A. 胸骨柄至第2胸椎","B. 胸骨角至第6胸椎","C. 胸骨角至第4胸椎下缘","D. 第2肋至第4胸椎","E. 第4肋至第6胸椎"],"answer":"C"},{"no":65,"type":"单选题","stem":"上纵隔内最前方的结构是：","options":["A. 胸腺","B. 上腔静脉","C. 主动脉弓","D. 气管","E. 食管"],"answer":"A"},{"no":66,"type":"单选题","stem":"主动脉弓下方邻接的结构是：","options":["A. 气管","B. 上腔静脉","C. 右主支气管","D. 左主支气管","E. 食管"],"answer":"D"},{"no":67,"type":"单选题","stem":"动脉韧带位于：","options":["A. 主动脉弓与右肺动脉之间","B. 肺动脉干与左心房之间","C. 上腔静脉与右肺动脉之间","D. 升主动脉与肺动脉干之间","E. 主动脉弓与左肺动脉之间"],"answer":"E"},{"no":68,"type":"单选题","stem":"心包裸区位于：","options":["A. 心包两侧与纵隔胸膜之间","B. 心包上壁与主动脉弓之间","C. 心包下壁与膈之间","D. 心包前壁与胸骨体下部之间","E. 心包后壁与食管之间"],"answer":"D"},{"no":69,"type":"单选题","stem":"前室间支通常起自：","options":["A. 右缘支","B. 左冠状动脉","C. 右冠状动脉","D. 旋支","E. 后室间支"],"answer":"B"},{"no":70,"type":"单选题","stem":"窦房结通常位于：","options":["A. 上腔静脉与右心房交界处","B. 左心房后壁","C. 房间隔下部","D. 冠状窦口附近","E. 室间隔膜部"],"answer":"A"},{"no":71,"type":"单选题","stem":"食管胸段的第三个狭窄位于：","options":["A. 食管起始处","B. 主动脉弓后方","C. 与左主支气管交叉处","D. 气管分叉处","E. 穿膈食管裂孔处"],"answer":"E"},{"no":72,"type":"单选题","stem":"奇静脉通常注入：","options":["A. 上腔静脉","B. 颈内静脉","C. 下腔静脉","D. 左头臂静脉","E. 右头臂静脉"],"answer":"A"},{"no":73,"type":"单选题","stem":"胸交感干位于：","options":["A. 胸骨旁","B. 脊柱前方","C. 食管前方","D. 脊柱两侧、肋头前方","E. 肺根后方"],"answer":"D"},{"no":74,"type":"单选题","stem":"膈的腰肋三角位于：","options":["A. 主动脉裂孔与食管裂孔之间","B. 左右膈肌脚之间","C. 腔静脉孔两侧","D. 腰部与肋部之间","E. 胸骨部与肋部之间"],"answer":"D"},{"no":75,"type":"单选题","stem":"腹股沟管后壁的主要结构是：","options":["A. 腹横筋膜","B. 腹外斜肌腱膜","C. 腹内斜肌","D. 腹股沟韧带","E. 阔筋膜"],"answer":"A"},{"no":76,"type":"单选题","stem":"男性腹股沟管内除精索外，还通过：","options":["A. 髂腹下神经","B. 股外侧皮神经","C. 闭孔神经","D. 生殖股神经股支","E. 髂腹股沟神经"],"answer":"E"},{"no":77,"type":"单选题","stem":"胃后壁的毗邻结构不包括：","options":["A. 胰","B. 右肾","C. 左肾","D. 左肾上腺","E. 脾"],"answer":"B"},{"no":78,"type":"单选题","stem":"关于空肠与回肠的区别，正确的是：","options":["A. 空肠管径较细","B. 空肠集合淋巴滤泡较多","C. 空肠血管弓少、直血管长","D. 空肠主要位于右下部","E. 空肠具有结肠带"],"answer":"C"},{"no":79,"type":"单选题","stem":"门静脉高压时，食管静脉曲张的血液主要经哪条静脉反流至奇静脉?","options":["A. 胃左静脉","B. 胃右静脉","C. 脾静脉","D. 肠系膜下静脉","E. 胆囊静脉"],"answer":"A"},{"no":80,"type":"单选题","stem":"肝十二指肠韧带内，胆总管通常位于肝固有动脉的：","options":["A. 左前方","B. 正后方","C. 左后方","D. 内下方","E. 右侧"],"answer":"E"},{"no":81,"type":"单选题","stem":"下列主要位于腹膜后的器官是：","options":["A. 胃","B. 空肠","C. 盲肠","D. 乙状结肠","E. 胰"],"answer":"E"},{"no":82,"type":"单选题","stem":"关于十二指肠降部的叙述，正确的是：","options":["A. 为腹膜内位器官","B. 位于脊柱左侧","C. 后内侧壁有十二指肠大乳头","D. 向下直接续为空肠","E. 前方为左肾"],"answer":"C"},{"no":83,"type":"单选题","stem":"右肾通常低于左肾，主要原因是：","options":["A. 右侧膈肌较高","B. 右肾上方有肝","C. 右肾动脉较长","D. 右侧输尿管较短","E. 左肾体积较小"],"answer":"B"},{"no":84,"type":"单选题","stem":"下列结构不是由腹外斜肌腱膜形成的是：","options":["A. 腹股沟韧带","B. 腔隙韧带","C. 腹股沟镰（联合腱）","D. 腹股沟管浅环","E. 腹直肌鞘前层"],"answer":"C"},{"no":85,"type":"单选题","stem":"腹股沟斜疝的疝囊颈部位于腹壁下动脉的：","options":["A. 内侧","B. 后方","C. 外侧","D. 前方","E. 上方"],"answer":"C"},{"no":86,"type":"单选题","stem":"腹股沟直疝的疝囊最初从何处突出：","options":["A. 腹股沟管深环","B. 股管","C. 闭孔管","D. 脐部","E. 腹股沟三角（Hesselbach三角）"],"answer":"E"},{"no":87,"type":"单选题","stem":"胃右动脉通常起自：","options":["A. 胃左动脉","B. 脾动脉","C. 胃十二指肠动脉","D. 肠系膜上动脉","E. 肝固有动脉"],"answer":"E"},{"no":88,"type":"单选题","stem":"小肠系膜根附着于：","options":["A. 右髂窝至左第2腰椎","B. 横结肠下缘","C. 腹前壁中线","D. 左第2腰椎至右骶髂关节前方","E. 右结肠曲"],"answer":"D"},{"no":89,"type":"单选题","stem":"胆囊三角内通常走行的结构是：","options":["A. 肝静脉","B. 胆囊动脉","C. 肝门静脉主干","D. 脾动脉","E. 胃左动脉"],"answer":"B"},{"no":90,"type":"单选题","stem":"关于胰的位置和毗邻，正确的是：","options":["A. 胰头位于第2腰椎右侧，被十二指肠环绕","B. 胰尾指向右上方","C. 胰体后方为胃","D. 胰完全位于腹膜腔内","E. 胰管直接开口于胃"],"answer":"A"},{"no":91,"type":"单选题","stem":"脾动脉通常起自：","options":["A. 腹腔干","B. 肠系膜上动脉","C. 腹主动脉","D. 肝总动脉","E. 胃左动脉"],"answer":"A"},{"no":92,"type":"单选题","stem":"门静脉高压时，直肠静脉丛可经哪条静脉回流入髂内静脉?","options":["A. 直肠上静脉","B. 直肠下静脉","C. 肠系膜下静脉","D. 胃左静脉","E. 附脐静脉"],"answer":"B"},{"no":93,"type":"单选题","stem":"腹前外侧壁层次由浅入深依次为：","options":["A. 皮肤、浅筋膜、腹外斜肌、腹内斜肌、腹横肌、腹横筋膜、腹膜外脂肪、壁腹膜","B. 皮肤、浅筋膜、腹外斜肌、腹横筋膜、腹横肌、壁腹膜","C. 皮肤、腹外斜肌、腹横肌、腹内斜肌、腹横筋膜、壁腹膜","D. 皮肤、浅筋膜、腹横肌、腹内斜肌、腹外斜肌、腹横筋膜、壁腹膜","E. 皮肤、浅筋膜、腹直肌鞘、腹横筋膜、壁腹膜"],"answer":"A"},{"no":94,"type":"单选题","stem":"腹股沟管浅环由何结构形成：","options":["A. 腹横肌","B. 腹外斜肌腱膜","C. 腹直肌鞘","D. 腹横筋膜","E. 腹内斜肌腱膜"],"answer":"B"},{"no":95,"type":"单选题","stem":"腹股沟三角的内侧界是：","options":["A. 腹壁下动脉","B. 腹股沟韧带","C. 髂前上棘","D. 腹直肌外侧缘","E. 半月线"],"answer":"D"},{"no":96,"type":"单选题","stem":"网膜孔的前界是：","options":["A. 十二指肠上部","B. 门静脉","C. 肝尾状叶","D. 肝十二指肠韧带","E. 下腔静脉"],"answer":"D"},{"no":97,"type":"单选题","stem":"网膜囊的前壁是：","options":["A. 小网膜和胃后壁","B. 左肾","C. 横结肠系膜","D. 胰","E. 膈"],"answer":"A"},{"no":98,"type":"单选题","stem":"胆总管的十二指肠上段位于：","options":["A. 胆囊三角内","B. 肝十二指肠韧带内","C. 十二指肠壁内","D. 十二指肠后方","E. 胰头后方"],"answer":"B"},{"no":99,"type":"单选题","stem":"胰头的毗邻不包括：","options":["A. 门静脉","B. 胆总管","C. 脾静脉","D. 十二指肠降部","E. 肠系膜上血管"],"answer":"C"},{"no":100,"type":"单选题","stem":"脾通常位于：","options":["A. 腹上区","B. 左季肋区第9~11肋深面","C. 脐区","D. 右季肋区","E. 左髂区"],"answer":"B"},{"no":101,"type":"单选题","stem":"胃左动脉通常起自：","options":["A. 腹主动脉","B. 肠系膜上动脉","C. 腹腔干","D. 肝总动脉","E. 脾动脉"],"answer":"C"},{"no":102,"type":"单选题","stem":"十二指肠球部位于：","options":["A. 空肠起始部","B. 十二指肠升部","C. 十二指肠水平部","D. 幽门后方的十二指肠上部","E. 十二指肠降部"],"answer":"D"},{"no":103,"type":"单选题","stem":"肠系膜上动脉主要供应：","options":["A. 左半结肠","B. 胃","C. 脾","D. 全部小肠和右半结肠","E. 直肠"],"answer":"D"},{"no":104,"type":"单选题","stem":"门静脉通常由何静脉汇合而成：","options":["A. 肝静脉与下腔静脉","B. 肠系膜上静脉与胃右静脉","C. 胃左静脉与脾静脉","D. 肠系膜上静脉与脾静脉","E. 肠系膜下静脉与脾静脉"],"answer":"D"},{"no":105,"type":"单选题","stem":"肾蒂内结构由前向后依次为：","options":["A. 肾动脉、肾静脉、肾盂","B. 肾动脉、肾盂、肾静脉","C. 肾静脉、肾盂、肾动脉","D. 肾静脉、肾动脉、肾盂","E. 肾盂、肾动脉、肾静脉"],"answer":"D"},{"no":106,"type":"单选题","stem":"关于肾纤维囊的叙述，正确的是：","options":["A. 包绕肾上腺","B. 与肾实质紧密粘连，不能剥离","C. 由腹膜形成","D. 位于肾脂肪囊外面","E. 紧贴肾实质表面，正常易剥离"],"answer":"E"},{"no":107,"type":"单选题","stem":"输尿管的第一个狭窄位于：","options":["A. 跨越髂血管处","B. 肾门处","C. 穿尿生殖膈处","D. 膀胱壁内段","E. 肾盂与输尿管移行处"],"answer":"E"},{"no":108,"type":"单选题","stem":"腹直肌鞘后层在弓状线以下：","options":["A. 由腹横肌腱膜构成","B. 由腹外斜肌腱膜构成","C. 缺如，由腹横筋膜和壁腹膜代替","D. 由腹内斜肌腱膜构成","E. 由腹直肌前鞘延续"],"answer":"C"},{"no":109,"type":"单选题","stem":"盆膈的主要组成是：","options":["A. 肛提肌、尾骨肌及其筋膜","B. 闭孔内肌和梨状肌","C. 会阴浅横肌和球海绵体肌","D. 腹横肌和腹内斜肌","E. 髂腰肌和耻骨肌"],"answer":"A"},{"no":110,"type":"单选题","stem":"坐骨肛门窝的内侧壁为：","options":["A. 闭孔内肌","B. 臀大肌","C. 骶结节韧带","D. 肛提肌和肛门外括约肌","E. 耻骨联合"],"answer":"D"},{"no":111,"type":"单选题","stem":"良性前列腺增生最常发生于前列腺的：","options":["A. 前叶","B. 后叶","C. 前列腺尖","D. 尿道内口前方","E. 中叶和侧叶"],"answer":"E"},{"no":112,"type":"单选题","stem":"关于子宫圆韧带的叙述，正确的是：","options":["A. 防止子宫下垂","B. 限制子宫向两侧移动","C. 维持子宫前倾","D. 牵引子宫向后下","E. 固定卵巢"],"answer":"C"},{"no":113,"type":"单选题","stem":"女性输尿管与子宫动脉的关系是：","options":["A. 输尿管位于动脉前上方","B. 输尿管经动脉后下方通过","C. 两者平行无交叉","D. 输尿管跨过动脉前方","E. 动脉不跨越输尿管"],"answer":"B"},{"no":114,"type":"单选题","stem":"关于齿状线的叙述，错误的是：","options":["A. 由肛柱下端和肛瓣连线形成","B. 上、下方上皮类型不同","C. 上、下方静脉回流不同","D. 上、下方淋巴均汇入髂内淋巴结","E. 上、下方神经支配不同"],"answer":"D"},{"no":115,"type":"单选题","stem":"骨盆上口的组成不包括：","options":["A. 骶骨岬","B. 弓状线","C. 坐骨结节","D. 耻骨梳","E. 耻骨联合上缘"],"answer":"C"},{"no":116,"type":"单选题","stem":"男性盆膈裂孔由下列哪一结构封闭?","options":["A. 盆膈上筋膜","B. 腹膜","C. 闭孔膜","D. 尿生殖膈","E. 腹横筋膜"],"answer":"D"},{"no":117,"type":"单选题","stem":"按传统分叶法，前列腺癌最常发生于：","options":["A. 前叶","B. 中叶","C. 侧叶","D. 移行区","E. 后叶"],"answer":"E"},{"no":118,"type":"单选题","stem":"关于子宫阔韧带的叙述，正确的是：","options":["A. 维持子宫前倾","B. 主要防止子宫下垂","C. 牵引子宫向后下","D. 固定卵巢于盆腔侧壁","E. 可限制子宫向两侧移动"],"answer":"E"},{"no":119,"type":"单选题","stem":"男性尿道穿过尿生殖膈的部分是：","options":["A. 尿道前列腺部","B. 尿道海绵体部","C. 尿道球部","D. 尿道膜部","E. 尿道舟状窝"],"answer":"D"},{"no":120,"type":"单选题","stem":"肛管齿状线以下的淋巴主要引流至：","options":["A. 髂内淋巴结","B. 直肠上淋巴结","C. 腹股沟浅淋巴结","D. 腰淋巴结","E. 骶淋巴结"],"answer":"C"},{"no":121,"type":"单选题","stem":"骨盆界线由下列哪些结构围成：","options":["A. 骶岬、髂前上棘、耻骨结节","B. 骶岬、弓状线、耻骨梳、耻骨结节、耻骨联合上缘","C. 弓状线、坐骨结节、耻骨下支","D. 骶骨翼、髂嵴、耻骨梳","E. 骶岬、骶翼、坐骨棘、耻骨联合下缘"],"answer":"B"},{"no":122,"type":"单选题","stem":"肛提肌的主要作用是：","options":["A. 外旋髋关节","B. 内收大腿","C. 托起盆腔脏器并参与控制排便","D. 伸脊柱","E. 屈髋"],"answer":"C"},{"no":123,"type":"单选题","stem":"坐骨肛门窝的外侧壁为：","options":["A. 骶骨","B. 耻骨联合","C. 闭孔内肌及坐骨结节","D. 臀大肌","E. 肛提肌"],"answer":"C"},{"no":124,"type":"单选题","stem":"阴部管位于：","options":["A. 坐骨肛门窝前壁","B. 坐骨肛门窝后壁","C. 坐骨肛门窝窝底","D. 坐骨肛门窝外侧壁","E. 坐骨肛门窝内侧壁"],"answer":"D"},{"no":125,"type":"单选题","stem":"直肠指检时，男性直肠前壁可触及：","options":["A. 前列腺","B. 精囊","C. 膀胱","D. 骶骨","E. 输尿管"],"answer":"A"},{"no":126,"type":"单选题","stem":"女性直肠前壁毗邻：","options":["A. 卵巢","B. 子宫和阴道","C. 尿道","D. 输卵管","E. 膀胱"],"answer":"B"},{"no":127,"type":"单选题","stem":"肛门外括约肌的分部不包括：","options":["A. 浅部","B. 以上均属于","C. 深部","D. 耻骨部","E. 皮下部"],"answer":"D"},{"no":128,"type":"单选题","stem":"关于前列腺毗邻的叙述，正确的是：","options":["A. 前方为直肠，后方为耻骨联合","B. 两侧为子宫","C. 上方为直肠，下方为膀胱","D. 后方为膀胱","E. 前方为耻骨联合，后方为直肠，上方为膀胱"],"answer":"E"},{"no":129,"type":"单选题","stem":"子宫的正常位置是：","options":["A. 垂直位","B. 前倾前屈","C. 后倾后屈","D. 水平位","E. 前倾后屈"],"answer":"B"},{"no":130,"type":"单选题","stem":"输卵管的分部不包括：","options":["A. 伞部","B. 输卵管峡","C. 壶腹部","D. 漏斗部","E. 子宫部"],"answer":"A"},{"no":131,"type":"单选题","stem":"膀胱三角位于：","options":["A. 膀胱前壁","B. 膀胱尖","C. 膀胱颈外面","D. 膀胱底内面，两输尿管口与尿道内口之间","E. 膀胱体"],"answer":"D"},{"no":132,"type":"单选题","stem":"女性尿道的特点是：","options":["A. 开口于阴道后壁","B. 无括约肌","C. 长、窄、弯","D. 长约5cm","E. 短、宽、直"],"answer":"E"},{"no":133,"type":"单选题","stem":"关于硬膜外隙的位置，下列描述正确的是：","options":["A. 硬脊膜与蛛网膜间","B. 蛛网膜与软脊膜间","C. 脊髓中央管内","D. 椎管壁与硬脊膜间","E. 软脊膜与脊髓之间"],"answer":"D"},{"no":134,"type":"单选题","stem":"枕下三角内经过，并沿寰椎后弓上面走行的动脉是：","options":["A. 升咽动脉","B. 枕动脉","C. 椎动脉","D. 颈内动脉","E. 颈深动脉"],"answer":"C"},{"no":135,"type":"单选题","stem":"胸腰筋膜浅层覆盖：","options":["A. 腹横肌","B. 斜方肌","C. 腰方肌","D. 背阔肌","E. 竖脊肌"],"answer":"E"},{"no":136,"type":"单选题","stem":"听诊三角的境界不包括：","options":["A. 斜方肌外下缘","B. 第12肋","C. 肩胛骨内侧缘","D. 背阔肌上缘","E. 肩胛骨下角"],"answer":"B"},{"no":137,"type":"单选题","stem":"腰上三角的境界是：","options":["A. 竖脊肌内侧缘、棘突、骶骨","B. 斜方肌外下缘、背阔肌上缘、肩胛骨内侧缘","C. 竖脊肌外侧缘、腹内斜肌后缘、第12肋","D. 背阔肌前缘、髂嵴、腹外斜肌后缘","E. 腹直肌外侧缘、腹壁下动脉、腹股沟韧带"],"answer":"C"},{"no":138,"type":"单选题","stem":"腰上三角的底为：","options":["A. 竖脊肌","B. 背阔肌","C. 腹外斜肌","D. 腰方肌","E. 腹横肌腱膜"],"answer":"E"},{"no":139,"type":"单选题","stem":"枕下三角的内上界是：","options":["A. 头上斜肌","B. 头下斜肌","C. 头后小直肌","D. 半棘肌","E. 头后大直肌"],"answer":"E"},{"no":140,"type":"单选题","stem":"椎间孔由何结构围成：","options":["A. 椎体与椎弓根","B. 相邻椎骨的椎上、下切迹","C. 相邻椎弓板","D. 相邻棘突","E. 相邻横突"],"answer":"B"},{"no":141,"type":"单选题","stem":"硬膜外麻醉常选用的穿刺间隙是：","options":["A. 第7颈椎","B. 第4~5腰椎","C. 第1~2腰椎","D. 第1胸椎","E. 第12胸椎"],"answer":"C"},{"no":142,"type":"单选题","stem":"终池位于：","options":["A. 脊髓圆锥以下","B. 脚间池","C. 桥池","D. 颈部蛛网膜下隙","E. 小脑延髓池"],"answer":"A"},{"no":143,"type":"单选题","stem":"成人脊髓下端约平：","options":["A. 第3腰椎","B. 第12胸椎","C. 第5腰椎","D. 第1腰椎下缘","E. 第2骶椎"],"answer":"D"},{"no":144,"type":"单选题","stem":"椎间盘突出最常见的方向是：","options":["A. 后外侧","B. 外侧","C. 前方","D. 正后方","E. 上方"],"answer":"A"},{"no":145,"type":"单选题","stem":"黄韧带连接：","options":["A. 相邻椎弓板","B. 骶骨与腰椎","C. 相邻椎体","D. 相邻横突","E. 相邻棘突"],"answer":"A"},{"no":146,"type":"单选题","stem":"椎动脉穿经：","options":["A. 枕骨大孔","B. 第1~7颈椎横突孔","C. 仅寰椎横突孔","D. 颈动脉管","E. 第6颈椎至第1颈椎横突孔"],"answer":"E"},{"no":147,"type":"单选题","stem":"骶管麻醉的穿刺部位是：","options":["A. 枕骨大孔","B. 椎间孔","C. 骶前孔","D. 骶管裂孔","E. 骶后孔"],"answer":"D"},{"no":148,"type":"单选题","stem":"脊神经根离开椎管的部位是：","options":["A. 骶管裂孔","B. 椎间孔","C. 黄韧带","D. 椎管侧壁","E. 硬膜外隙"],"answer":"B"},{"no":149,"type":"单选题","stem":"肱二头肌长头腱穿过：","options":["A. 肩关节囊","B. 肘关节囊","C. 腕管","D. 肱骨外科颈","E. 腋鞘"],"answer":"A"},{"no":150,"type":"单选题","stem":"解剖鼻烟壶内可触及的动脉是：","options":["A. 尺动脉","B. 桡动脉","C. 骨间前动脉","D. 掌浅弓","E. 腋动脉"],"answer":"B"},{"no":151,"type":"单选题","stem":"正中神经在肘部损伤后，最可能出现：","options":["A. 垂腕","B. 爪形手","C. 猿掌","D. 方肩","E. 翼状肩"],"answer":"C"},{"no":152,"type":"单选题","stem":"胸背神经支配：","options":["A. 胸大肌","B. 胸小肌","C. 前锯肌","D. 背阔肌","E. 三角肌"],"answer":"D"},{"no":153,"type":"单选题","stem":"腋动脉第二段的边界是：","options":["A. 第1肋外缘至胸小肌上缘","B. 胸小肌下缘至大圆肌下缘","C. 肩胛下动脉起始处至大圆肌下缘","D. 胸小肌外侧缘至大圆肌下缘","E. 胸小肌上缘至下缘"],"answer":"E"},{"no":154,"type":"单选题","stem":"腕管内不通过的结构是：","options":["A. 桡动脉","B. 正中神经","C. 指浅屈肌腱","D. 指深屈肌腱","E. 拇长屈肌腱"],"answer":"A"},{"no":155,"type":"单选题","stem":"旋肱后动脉通常与哪条神经伴行?","options":["A. 桡神经","B. 腋神经","C. 正中神经","D. 尺神经","E. 肌皮神经"],"answer":"B"},{"no":156,"type":"单选题","stem":"腋动脉第一段的主要分支是：","options":["A. 胸上动脉","B. 胸肩峰动脉","C. 胸外侧动脉","D. 肩胛下动脉","E. 旋肱后动脉"],"answer":"A"},{"no":157,"type":"单选题","stem":"肱骨外科颈骨折最易损伤的神经是：","options":["A. 腋神经","B. 桡神经","C. 正中神经","D. 尺神经","E. 肌皮神经"],"answer":"A"},{"no":158,"type":"单选题","stem":"关于肘窝的境界，正确的是：","options":["A. 上界为肱骨内、外上髁连线，内侧界为肱桡肌，外侧界为旋前圆肌","B. 上界为肱骨内、外上髁连线，内侧界为旋前圆肌，外侧界为肱桡肌","C. 上界为尺骨鹰嘴，内侧界为肱二头肌腱，外侧界为肱肌","D. 由肱三头肌、肘肌和尺骨围成","E. 由腕横韧带围成"],"answer":"B"},{"no":159,"type":"单选题","stem":"穿过旋前圆肌两头之间的是：","options":["A. 桡动脉","B. 尺动脉","C. 正中神经","D. 尺神经","E. 肱动脉"],"answer":"C"},{"no":160,"type":"单选题","stem":"掌浅弓通常由尺动脉终支与什么吻合而成?","options":["A. 桡动脉掌深支","B. 掌深弓","C. 骨间前动脉","D. 桡动脉掌浅支","E. 拇指主要动脉"],"answer":"D"},{"no":161,"type":"单选题","stem":"四边孔内通过的结构是：","options":["A. 旋肩胛动脉","B. 腋神经和旋肱后动脉","C. 肩胛上神经","D. 桡神经和肱深动脉","E. 胸背神经"],"answer":"B"},{"no":162,"type":"单选题","stem":"三边孔内通过的结构是：","options":["A. 腋神经","B. 旋肩胛动脉","C. 旋肱前动脉","D. 肩胛下动脉","E. 桡神经"],"answer":"B"},{"no":163,"type":"单选题","stem":"腋淋巴结外侧群位于：","options":["A. 胸小肌下缘","B. 腋静脉近侧","C. 锁骨下","D. 腋窝中央","E. 肩胛下血管周围"],"answer":"B"},{"no":164,"type":"单选题","stem":"臂丛后束的分支不包括：","options":["A. 桡神经","B. 肌皮神经","C. 肩胛下神经","D. 胸背神经","E. 腋神经"],"answer":"B"},{"no":165,"type":"单选题","stem":"压迫肱动脉止血的部位是：","options":["A. 前臂掌侧","B. 肱二头肌外侧沟","C. 腋窝","D. 肘窝","E. 肱二头肌内侧沟"],"answer":"E"},{"no":166,"type":"单选题","stem":"肘窝内自外侧向内侧依次为：","options":["A. 正中神经、肱动脉、肱二头肌腱","B. 肱二头肌腱、正中神经、肱动脉","C. 肱动脉、正中神经、肱二头肌腱","D. 肱二头肌腱、肱动脉、正中神经","E. 正中神经、肱二头肌腱、肱动脉"],"answer":"D"},{"no":167,"type":"单选题","stem":"肱骨中段骨折最易损伤的神经是：","options":["A. 肌皮神经","B. 桡神经","C. 腋神经","D. 正中神经","E. 尺神经"],"answer":"B"},{"no":168,"type":"单选题","stem":"尺神经在肘部损伤后典型的手部畸形是：","options":["A. 猿掌","B. 翼状肩","C. 垂腕","D. 方肩","E. 爪形手"],"answer":"E"},{"no":169,"type":"单选题","stem":"前臂前群浅层肌不包括：","options":["A. 肱桡肌","B. 旋前圆肌","C. 指深屈肌","D. 指浅屈肌","E. 桡侧腕屈肌"],"answer":"C"},{"no":170,"type":"单选题","stem":"掌中间隙位于：","options":["A. 指蹼间隙","B. 鱼际部","C. 掌腱膜深面、第3~5掌骨之间","D. 小鱼际部","E. 腕管内"],"answer":"C"},{"no":171,"type":"单选题","stem":"掌深弓通常由：","options":["A. 尺动脉终支与桡动脉掌浅支吻合","B. 桡动脉与尺动脉主干吻合","C. 骨间总动脉构成","D. 肱动脉分支构成","E. 桡动脉终支与尺动脉掌深支吻合"],"answer":"E"},{"no":172,"type":"单选题","stem":"与尺侧滑液囊相通的是：","options":["A. 拇指屈肌腱鞘","B. 中指屈肌腱鞘","C. 环指屈肌腱鞘","D. 示指屈肌腱鞘","E. 小指屈肌腱鞘"],"answer":"E"},{"no":173,"type":"单选题","stem":"腕部触摸桡动脉搏动的位置在：","options":["A. 鼻烟壶中央","B. 桡骨茎突外侧","C. 桡骨茎突内侧","D. 掌长肌腱内侧","E. 尺动脉外侧"],"answer":"C"},{"no":174,"type":"单选题","stem":"肩袖的组成不包括：","options":["A. 肩胛下肌","B. 三角肌","C. 冈下肌","D. 冈上肌","E. 小圆肌"],"answer":"B"},{"no":175,"type":"单选题","stem":"股环的前界是：","options":["A. 腹股沟镰","B. 腹股沟韧带","C. 耻骨梳韧带","D. 腔隙韧带","E. 股静脉"],"answer":"B"},{"no":176,"type":"单选题","stem":"关于梨状肌下孔，正确的是：","options":["A. 位于坐骨大孔上部","B. 股神经经此出盆","C. 坐骨神经通常经此出盆","D. 只有臀上血管神经通过","E. 位于骶髂关节前方"],"answer":"C"},{"no":177,"type":"单选题","stem":"腘窝的上外侧界是：","options":["A. 半腱肌","B. 半膜肌","C. 腓肠肌内侧头","D. 股二头肌","E. 腓肠肌外侧头"],"answer":"D"},{"no":178,"type":"单选题","stem":"踝管内不通过的结构是：","options":["A. 胫骨后肌腱","B. 趾长屈肌腱","C. 胫后动脉","D. 胫神经","E. 腓骨长肌腱"],"answer":"E"},{"no":179,"type":"单选题","stem":"足背动脉的体表投影位于：","options":["A. 内、外踝前方中点至第1跖骨间隙近侧端的连线","B. 内踝至足舟骨之间","C. 外踝至第5跖骨之间","D. 内踝后方","E. 足底中央"],"answer":"A"},{"no":180,"type":"单选题","stem":"股鞘内结构由外侧向内侧依次为：","options":["A. 股动脉、股管、股静脉","B. 股动脉、股静脉、股管","C. 股静脉、股动脉、股管","D. 股神经、股动脉、股静脉","E. 股管、股静脉、股动脉"],"answer":"B"},{"no":181,"type":"单选题","stem":"股管的上口称为：","options":["A. 隐静脉裂孔","B. 收肌腱裂孔","C. 闭孔管","D. 股管下口","E. 股环"],"answer":"E"},{"no":182,"type":"单选题","stem":"股三角的境界是：","options":["A. 腹股沟韧带、股二头肌、半腱肌","B. 骶骨岬、弓状线、耻骨梳","C. 由股鞘和股管围成","D. 由收肌管和腘窝围成","E. 腹股沟韧带、缝匠肌内侧缘、长收肌内侧缘"],"answer":"E"},{"no":183,"type":"单选题","stem":"收肌管的下口通向：","options":["A. 股环","B. 隐静脉裂孔","C. 闭孔管","D. 腘窝","E. 腹股沟管"],"answer":"D"},{"no":184,"type":"单选题","stem":"腓总神经绕过腓骨颈后通常分为：","options":["A. 胫神经和腓肠神经","B. 股神经和坐骨神经","C. 腓浅神经和腓深神经","D. 闭孔神经和股神经","E. 足底内侧神经和足底外侧神经"],"answer":"C"},{"no":185,"type":"单选题","stem":"位于距骨头下方、支持足内侧纵弓的韧带是：","options":["A. 腓骨长肌腱","B. 跟舟足底韧带","C. 下伸肌支持带","D. 跟腱","E. 跖腱膜外侧束"],"answer":"B"},{"no":186,"type":"单选题","stem":"股骨颈骨折后，患肢常出现：","options":["A. 短缩、外旋","B. 延长、内旋","C. 延长、外旋","D. 短缩、内旋","E. 长度和位置均无变化"],"answer":"A"},{"no":187,"type":"单选题","stem":"臀大肌的主要作用是：","options":["A. 屈髋","B. 内收大腿","C. 外展大腿","D. 伸髋","E. 屈膝"],"answer":"D"},{"no":188,"type":"单选题","stem":"梨状肌上孔内通过的结构是：","options":["A. 股后皮神经","B. 阴部神经","C. 臀下神经","D. 臀上神经和血管","E. 坐骨神经"],"answer":"D"},{"no":189,"type":"单选题","stem":"股三角的内容不包括：","options":["A. 股神经","B. 闭孔神经","C. 股静脉","D. 股鞘","E. 股动脉"],"answer":"B"},{"no":190,"type":"单选题","stem":"股鞘内包含：","options":["A. 股神经","B. 腹股沟深淋巴结","C. 大隐静脉","D. 股动脉、股静脉和股管","E. 闭孔动脉"],"answer":"D"},{"no":191,"type":"单选题","stem":"收肌管内通过的结构不包括：","options":["A. 隐神经","B. 股动脉","C. 膝降动脉","D. 股神经","E. 股静脉"],"answer":"D"},{"no":192,"type":"单选题","stem":"腘窝内结构由浅入深依次为：","options":["A. 腓总神经、腘静脉、腘动脉","B. 胫神经、腘静脉、腘动脉","C. 腘动脉、腘静脉、胫神经","D. 胫神经、腘动脉、腘静脉","E. 腘静脉、胫神经、腘动脉"],"answer":"B"},{"no":193,"type":"单选题","stem":"腓总神经绕腓骨颈处损伤后出现：","options":["A. 足下垂、足内翻","B. 足内翻、感觉正常","C. 足下垂、足外翻","D. 仅足底感觉障碍","E. 足外翻、背屈正常"],"answer":"A"},{"no":194,"type":"单选题","stem":"跟腱由哪些肌的肌腱合成：","options":["A. 趾长屈肌","B. 腓肠肌和比目鱼肌","C. 腓骨长肌","D. 胫骨前肌","E. 胫骨后肌"],"answer":"B"},{"no":195,"type":"单选题","stem":"踝管内结构由前向后依次为：","options":["A. 胫后动脉、胫神经、胫骨后肌腱、趾长屈肌腱","B. 胫骨后肌腱、趾长屈肌腱、胫后血管及胫神经、拇长屈肌腱","C. 胫神经、胫后动脉、趾长屈肌腱、拇长屈肌腱","D. 趾长屈肌腱、拇长屈肌腱、胫神经、胫后动脉","E. 拇长屈肌腱、胫神经、趾长屈肌腱、胫骨后肌腱"],"answer":"B"},{"no":196,"type":"单选题","stem":"足内侧纵弓的最高点是：","options":["A. 第1跖骨头","B. 楔骨","C. 距骨头","D. 舟骨","E. 跟骨"],"answer":"C"},{"no":197,"type":"单选题","stem":"大隐静脉通常汇入：","options":["A. 腘静脉","B. 股静脉","C. 小隐静脉","D. 髂外静脉","E. 髂内静脉"],"answer":"B"},{"no":198,"type":"单选题","stem":"小隐静脉通常汇入：","options":["A. 腘静脉","B. 腓静脉","C. 股静脉","D. 胫后静脉","E. 大隐静脉"],"answer":"A"},{"no":199,"type":"单选题","stem":"髋关节囊最薄弱的部位是：","options":["A. 关节囊后下部","B. 前下部","C. 上方","D. 前上部","E. 内侧部"],"answer":"A"},{"no":200,"type":"单选题","stem":"腹股沟浅淋巴结主要收纳：","options":["A. 下肢浅部和会阴部的淋巴","B. 盆腔脏器淋巴","C. 下肢深部淋巴","D. 腹壁深层淋巴","E. 臀部深层淋巴"],"answer":"A"},{"no":201,"type":"填空题","stem":"颅顶部软组织由浅入深依次为皮肤、____、____、____和颅骨外膜。","options":[],"answer":"(1) 浅筋膜\n(2) 帽状腱膜\n(3) 腱膜下隙"},{"no":202,"type":"填空题","stem":"垂体窝的上方为____，两侧为____，下方为____。","options":[],"answer":"(1) 视交叉\n(2) 海绵窦\n(3) 蝶窦"},{"no":203,"type":"填空题","stem":"面静脉通常缺乏____，可经____和眼上静脉与海绵窦相通。","options":[],"answer":"(1) 静脉瓣\n(2) 内眦静脉"},{"no":204,"type":"填空题","stem":"颈动脉鞘内主要有____、____和____。","options":[],"answer":"(1) 颈总动脉及颈内动脉\n(2) 颈内静脉\n(3) 迷走神经（第一空答颈总动脉或颈内动脉均可）"},{"no":205,"type":"填空题","stem":"颈动脉三角由____、____和____围成。","options":[],"answer":"(1) 胸锁乳突肌前缘\n(2) 二腹肌后腹\n(3) 肩胛舌骨肌上腹"},{"no":206,"type":"填空题","stem":"甲状腺的动脉主要有____、____和____。","options":[],"answer":"(1) 甲状腺上动脉\n(2) 甲状腺下动脉\n(3) 甲状腺最下动脉"},{"no":207,"type":"填空题","stem":"肺根内最前方的结构是____，最后方的结构是____。","options":[],"answer":"(1) 上肺静脉（答肺静脉亦可）\n(2) 主支气管"},{"no":208,"type":"填空题","stem":"胸膜腔穿刺抽液常选____或____肋间，进针应沿下位肋骨____缘。","options":[],"answer":"(1) 肩胛线第8~9\n(2) 腋后线第7~8\n(3) 上"},{"no":209,"type":"填空题","stem":"肺根内主要结构由前向后依次为____、____和____。","options":[],"answer":"(1) 肺静脉\n(2) 肺动脉\n(3) 支气管"},{"no":210,"type":"填空题","stem":"肋弓与弓状线之间，腹直肌鞘前层由____和____构成；后层由____和____构成。","options":[],"answer":"(1) 腹外斜肌腱膜\n(2) 腹内斜肌腱膜前层\n(3) 腹内斜肌腱膜后层\n(4) 腹横肌腱膜"},{"no":211,"type":"填空题","stem":"腹股沟管前壁主要为____，后壁主要为____，上壁为____，下壁为____。","options":[],"answer":"(1) 腹外斜肌腱膜\n(2) 腹横筋膜\n(3) 腹内斜肌和腹横肌的弓状下缘\n(4) 腹股沟韧带"},{"no":212,"type":"填空题","stem":"腹股沟三角由____、____和____围成。","options":[],"answer":"(1) 腹直肌外侧缘\n(2) 腹壁下动脉\n(3) 腹股沟韧带"},{"no":213,"type":"填空题","stem":"直肠的动脉供应主要来自____、____和____。","options":[],"answer":"(1) 直肠上动脉\n(2) 直肠下动脉\n(3) 骶正中动脉"},{"no":214,"type":"填空题","stem":"盆膈主要由____和____及覆盖其上的筋膜构成，封闭____。","options":[],"answer":"(1) 肛提肌\n(2) 尾骨肌\n(3) 盆膈裂孔"},{"no":215,"type":"填空题","stem":"脊髓表面的三层被膜由外向内依次为____、____和____。","options":[],"answer":"(1) 硬脊膜\n(2) 蛛网膜\n(3) 软脊膜"},{"no":216,"type":"填空题","stem":"经后正中入路行腰椎穿刺，由浅入深经过的韧带依次为____、____和____。","options":[],"answer":"(1) 棘上韧带\n(2) 棘间韧带\n(3) 黄韧带"},{"no":217,"type":"填空题","stem":"四边孔上界为____，下界为____，内有____通过。","options":[],"answer":"(1) 小圆肌\n(2) 大圆肌\n(3) 腋神经和旋肱后血管"},{"no":218,"type":"填空题","stem":"腕管由____和____围成，内有____通过。","options":[],"answer":"(1) 腕骨\n(2) 屈肌支持带\n(3) 正中神经及屈指肌腱"},{"no":219,"type":"填空题","stem":"股三角由____、____和____围成。","options":[],"answer":"(1) 腹股沟韧带\n(2) 长收肌内侧缘\n(3) 缝匠肌内侧缘"},{"no":220,"type":"填空题","stem":"收肌管前壁为____，外侧壁为____，内有____通过。","options":[],"answer":"(1) 收肌腱板\n(2) 股内侧肌\n(3) 股血管和隐神经"},{"no":221,"type":"判断题","stem":"翼点处骨质较薄，内面紧邻脑膜中动脉。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":222,"type":"判断题","stem":"帽状腱膜下隙内有导静脉，感染可蔓延至颅顶广泛区域。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":223,"type":"判断题","stem":"面神经在腮腺内损伤可引起同侧面肌瘫痪。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":224,"type":"判断题","stem":"展神经穿经海绵窦时位于颈内动脉内侧。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":225,"type":"判断题","stem":"垂体瘤向上压迫视交叉可引起双颞侧偏盲。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":226,"type":"判断题","stem":"颅顶部皮肤与帽状腱膜之间连接疏松，容易剥离。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":227,"type":"判断题","stem":"甲状腺上动脉结扎时应靠近腺体上极，以保护喉上神经外支。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":228,"type":"判断题","stem":"甲状腺下动脉通常由颈外动脉发出。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":229,"type":"判断题","stem":"甲状腺下动脉起自甲状颈干。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":230,"type":"判断题","stem":"左喉返神经勾绕主动脉弓。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":231,"type":"判断题","stem":"膈神经由第3~5颈神经前支组成，位于前斜角肌表面。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":232,"type":"判断题","stem":"颈外动脉在颈部发出甲状腺下动脉。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":233,"type":"判断题","stem":"左肺由斜裂和水平裂分为上、中、下三叶。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":234,"type":"判断题","stem":"心包横窦位于升主动脉、肺动脉干后方与上腔静脉、左心房前方之间。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":235,"type":"判断题","stem":"胸导管在胸部通常位于食管的前方。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":236,"type":"判断题","stem":"右主支气管较左主支气管细、长，走向更倾斜。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":237,"type":"判断题","stem":"正常肺下界在锁骨中线上约平第6肋。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":238,"type":"判断题","stem":"心包横窦位于升主动脉和肺动脉干前方。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":239,"type":"判断题","stem":"右主支气管粗短、走向较陡直，异物易坠入右侧。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":240,"type":"判断题","stem":"胸膜顶低于锁骨内侧1/3上缘。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":241,"type":"判断题","stem":"十二指肠降部后内侧壁有十二指肠大乳头，胆总管和胰管共同开口于此。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":242,"type":"判断题","stem":"右睾丸静脉通常直接注入下腔静脉，左睾丸静脉通常注入左肾静脉。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":243,"type":"判断题","stem":"腹股沟直疝的疝囊经腹股沟管深环突出。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":244,"type":"判断题","stem":"胃后壁可隔着网膜囊与胰相邻。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":245,"type":"判断题","stem":"门静脉及其属支内均有完整的静脉瓣。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":246,"type":"判断题","stem":"正常肾纤维囊与肾实质紧密粘连，不易剥离。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":247,"type":"判断题","stem":"输尿管在骨盆入口处跨越髂血管的前方。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":248,"type":"判断题","stem":"网膜囊经网膜孔与腹膜腔大腔相通。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":249,"type":"判断题","stem":"齿状线以上的肛管黏膜由内脏神经支配。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":250,"type":"判断题","stem":"子宫动脉通常从输尿管的后下方跨过输尿管。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":251,"type":"判断题","stem":"直肠上动脉起自肠系膜下动脉。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":252,"type":"判断题","stem":"齿状线以上的淋巴主要引流至髂内淋巴结。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":253,"type":"判断题","stem":"会阴浅隙向后与坐骨肛门窝直接相通。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":254,"type":"判断题","stem":"前列腺位于膀胱下方，尿道穿经前列腺。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":255,"type":"判断题","stem":"硬膜外隙位于硬脊膜与椎管内面骨膜之间。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":256,"type":"判断题","stem":"腰椎穿刺经棘上韧带、棘间韧带、黄韧带进入蛛网膜下隙。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":257,"type":"判断题","stem":"椎间盘突出多向正后方，压迫脊髓。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":258,"type":"判断题","stem":"腰下三角由背阔肌前缘、髂嵴和腹外斜肌后缘围成。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":259,"type":"判断题","stem":"腕管综合征主要累及尺神经。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":260,"type":"判断题","stem":"腋神经损伤可致三角肌萎缩、肩关节外展障碍。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":261,"type":"判断题","stem":"桡神经在肱骨中段骨折后出现垂腕。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":262,"type":"判断题","stem":"正中神经在腕管内受压可致桡侧三个半手指掌侧感觉障碍。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":263,"type":"判断题","stem":"掌浅弓由尺动脉终支与桡动脉掌浅支吻合而成。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":264,"type":"判断题","stem":"尺神经在肘部损伤后出现猿掌。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":265,"type":"判断题","stem":"坐骨神经多数经梨状肌下孔出骨盆。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":266,"type":"判断题","stem":"坐骨神经通常在腘窝上角分为胫神经和腓总神经。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":267,"type":"判断题","stem":"腓总神经绕腓骨颈，腓骨颈骨折易致足下垂。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":268,"type":"判断题","stem":"股疝经股管突出，易发生嵌顿。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":269,"type":"判断题","stem":"大隐静脉经内踝前方上行。（ ）","options":["A. 对","B. 错"],"answer":"对"},{"no":270,"type":"判断题","stem":"踝管综合征主要累及腓总神经。（ ）","options":["A. 对","B. 错"],"answer":"错"},{"no":271,"type":"填空题","stem":"胸骨角向后约平______，两侧连接______。","options":[],"answer":"第4胸椎体下缘（或第4、5胸椎间盘水平）；第2肋软骨"},{"no":272,"type":"填空题","stem":"小网膜包括______和______，其游离缘内有______通过。","options":[],"answer":"肝胃韧带；肝十二指肠韧带；肝门静脉、肝固有动脉和胆总管"},{"no":273,"type":"填空题","stem":"会阴浅隙位于______与______之间，内有______等结构。","options":[],"answer":"会阴浅筋膜膜性层（答会阴浅筋膜亦可）；尿生殖膈下筋膜（答会阴膜亦可）；阴茎脚或阴蒂脚、尿道球、坐骨海绵体肌、球海绵体肌、会阴浅横肌等（第三空举一项即可）"},{"no":274,"type":"填空题","stem":"肘窝内侧界为______，外侧界为______，窝内自外侧向内侧依次为______。","options":[],"answer":"旋前圆肌；肱桡肌；肱二头肌腱、肱动脉、正中神经"},{"no":275,"type":"填空题","stem":"踝管由______和______围成，其内结构由前向后依次为______。","options":[],"answer":"内踝；屈肌支持带；胫骨后肌腱、趾长屈肌腱、胫后血管及胫神经、拇长屈肌腱"},{"no":276,"type":"名词解释","stem":"面部危险三角","options":[],"answer":"面部危险三角：指两侧口角至鼻根连线所形成的三角形区域。该区面静脉可经内眦静脉、眼上静脉与海绵窦相通。面部感染可能沿上述静脉逆行进入海绵窦，引起颅内感染。"},{"no":277,"type":"名词解释","stem":"翼点","options":[],"answer":"翼点：位于颅骨颞窝前下部，由额骨、顶骨、颞骨和蝶骨大翼会合形成的“H”形缝。此处骨质较薄，内面紧邻脑膜中动脉前支，外伤骨折易引起硬膜外血肿。"},{"no":278,"type":"名词解释","stem":"腮腺床","options":[],"answer":"腮腺床：腮腺深面与茎突诸肌、颈内动脉、颈内静脉及第Ⅸ~Ⅻ对脑神经相邻，这些结构共同构成腮腺床。茎突诸肌将腮腺与颈内动、静脉隔开。"},{"no":279,"type":"名词解释","stem":"颈动脉三角","options":[],"answer":"颈动脉三角：由胸锁乳突肌上份前缘、肩胛舌骨肌上腹和二腹肌后腹围成。其内有颈总动脉、颈内静脉、舌下神经和迷走神经等。颈内动脉在此三角内无分支，颈外动脉有多条分支，可作为二者鉴别的重要标志。"},{"no":280,"type":"名词解释","stem":"椎动脉三角","options":[],"answer":"椎动脉三角：由前斜角肌、颈长肌和锁骨下动脉第一段围成。三角内有椎动脉、椎静脉、甲状颈干及颈交感干通过。"},{"no":281,"type":"名词解释","stem":"颈静脉角","options":[],"answer":"颈静脉角：颈内静脉与锁骨下静脉在胸锁关节后方汇合处形成的夹角。左侧有胸导管注入，右侧有右淋巴导管注入。"},{"no":282,"type":"名词解释","stem":"动脉导管三角","options":[],"answer":"动脉导管三角：位于主动脉弓下方，由左膈神经、左迷走神经和左肺动脉围成。三角内有动脉韧带、左喉返神经和心丛。"},{"no":283,"type":"名词解释","stem":"肋膈隐窝","options":[],"answer":"肋膈隐窝：肋胸膜与膈胸膜返折形成的胸膜腔间隙，位于胸膜腔最低处，胸腔积液常首先积聚于此。"},{"no":284,"type":"名词解释","stem":"肺根","options":[],"answer":"肺根：由肺静脉、肺动脉、支气管及淋巴管、淋巴结和结缔组织等组成，外包胸膜，连接肺与纵隔。"},{"no":285,"type":"名词解释","stem":"支气管肺段","options":[],"answer":"支气管肺段：每一肺段支气管及其分支分布区的全部肺组织，呈圆锥形，尖朝向肺门。"},{"no":286,"type":"名词解释","stem":"腹股沟三角","options":[],"answer":"腹股沟三角：由腹直肌外侧缘、腹壁下动脉和腹股沟韧带围成，是腹股沟直疝突出的部位。"},{"no":287,"type":"名词解释","stem":"网膜囊","options":[],"answer":"网膜囊：位于小网膜、胃后壁与腹后壁腹膜之间的腹膜腔间隙，经网膜孔与腹膜腔大腔相通。"},{"no":288,"type":"名词解释","stem":"肝门","options":[],"answer":"肝门：肝的脏面横沟即肝门，有左、右肝管，肝固有动脉，门静脉及淋巴管、神经出入。"},{"no":289,"type":"名词解释","stem":"十二指肠悬肌","options":[],"answer":"十二指肠悬肌：连于十二指肠空肠曲与右膈脚之间的肌性纤维束，是手术中确认空肠起始部的重要标志。"},{"no":290,"type":"名词解释","stem":"会阴浅隙","options":[],"answer":"会阴浅隙：位于会阴浅筋膜膜性层与尿生殖膈下筋膜之间的潜在间隙。内有阴茎脚或阴蒂脚、球海绵体肌、坐骨海绵体肌及会阴浅横肌等。该间隙与阴囊、阴茎及腹前壁浅筋膜深面的间隙相通，尿道损伤后可发生尿液外渗。"},{"no":291,"type":"名词解释","stem":"直肠子宫陷凹","options":[],"answer":"直肠子宫陷凹：位于直肠与子宫之间的腹膜陷凹，又称Douglas腔。两侧以直肠子宫襞为界，是女性腹膜腔的低位陷凹。盆腔积液可积聚于此，可经阴道后穹穿刺或引流。"},{"no":292,"type":"名词解释","stem":"盆膈","options":[],"answer":"盆膈：由肛提肌、尾骨肌及覆盖于其上的盆膈上筋膜和盆膈下筋膜构成，封闭盆膈裂孔，承托盆腔脏器。"},{"no":293,"type":"名词解释","stem":"腰下三角","options":[],"answer":"腰下三角：位于腰区下部，由背阔肌前缘、腹外斜肌后缘和髂嵴围成。底为腹内斜肌。此处为腹后壁的薄弱区之一，可发生腰疝。"},{"no":294,"type":"名词解释","stem":"硬膜外隙","options":[],"answer":"硬膜外隙：为椎管壁与硬脊膜之间的间隙。内有疏松结缔组织、脂肪、椎内静脉丛和脊神经根等。临床硬膜外麻醉将药液注入此隙，以阻滞脊神经根。"},{"no":295,"type":"名词解释","stem":"四边孔","options":[],"answer":"四边孔：上界为小圆肌，下界为大圆肌，内侧界为肱三头肌长头，外侧界为肱骨外科颈。内有腋神经和旋肱后血管通过。"},{"no":296,"type":"名词解释","stem":"肘窝","options":[],"answer":"肘窝：位于肘关节前方，内侧界为旋前圆肌，外侧界为肱桡肌，上界为肱骨内、外上髁连线。窝内自外侧向内侧有肱二头肌腱、肱动脉和正中神经。"},{"no":297,"type":"名词解释","stem":"腕管","options":[],"answer":"腕管：由腕骨构成底和两侧壁，屈肌支持带覆盖其浅面形成。管内有正中神经及指浅、指深屈肌腱和拇长屈肌腱通过。"},{"no":298,"type":"名词解释","stem":"股环","options":[],"answer":"股环：为股管的上口。前界为腹股沟韧带，后界为耻骨梳韧带，内侧界为腔隙韧带，外侧界为股静脉。股环是股疝疝囊进入股管的部位，女性较男性多见。"},{"no":299,"type":"名词解释","stem":"股管","options":[],"answer":"股管：为股鞘内侧份内的短小筋膜性盲管，长约1.0~1.5cm。上口为股环，下端封闭于隐静脉裂孔附近，管内常有脂肪和淋巴结。股管是股疝疝囊向下突出的通道。"},{"no":300,"type":"名词解释","stem":"收肌管","options":[],"answer":"收肌管：位于大腿中1/3内侧，前壁为收肌腱板，外侧壁为股内侧肌，后壁为长收肌和大收肌。管内有股血管和隐神经通过。"},{"no":301,"type":"论述题","stem":"患者，男性，28岁，上唇疖肿自行挤压后出现寒战、高热，眼睑水肿。\n（1）面部危险三角的境界及面静脉的回流途径如何?（5分）\n（2）面部感染逆行入颅的解剖学基础及处理原则是什么?（5分）","options":[],"answer":"（1）面部危险三角指两侧口角至鼻根连线所形成的三角形区域。面静脉起自内眦静脉，伴面动脉下行，经下颌后静脉、颈内静脉回流；面静脉缺乏静脉瓣，可经内眦静脉、眼上静脉与海绵窦相通。 （2）挤压疖肿可使感染沿上述静脉逆行进入海绵窦，引起海绵窦血栓性静脉炎。面部尤其是危险三角区的感染应避免挤压，及早抗感染治疗。"},{"no":302,"type":"论述题","stem":"患者，女性，45岁，因结节性甲状腺肿行甲状腺次全切除术。术后声音嘶哑、饮水呛咳，次日出现手足麻木。\n（1）喉返神经与甲状腺下动脉的位置关系如何?损伤后可出现哪些表现?（5分）\n（2）手足麻木的解剖学基础是什么?术中应如何保护?（5分）","options":[],"answer":"（1）喉返神经通常行于气管食管沟内，与甲状腺下动脉分支交叉。一侧损伤可致同侧声带麻痹、声音嘶哑；双侧损伤可致失声或呼吸困难；喉上神经外支损伤可致声调降低。 （2）甲状旁腺位于甲状腺侧叶后面，血供来自甲状腺下动脉，术中损伤或误切可致甲状旁腺功能低下、低钙抽搐。手术应贴近腺体结扎血管，保护甲状旁腺及其血供。"},{"no":303,"type":"论述题","stem":"患者，男性，62岁，车祸致左侧第5~7肋骨骨折，突发呼吸困难。查体：气管向右偏移，左胸叩诊鼓音，呼吸音消失。\n（1）肋间血管神经的排列及胸腔穿刺减压的部位如何?（5分）\n（2）张力性气胸形成的解剖学基础及闭式引流的位置是什么?（5分）","options":[],"answer":"（1）肋间隙内自上而下依次为肋间静脉、肋间动脉和肋间神经，位于肋间内、外肌之间。胸腔穿刺减压常在患侧锁骨中线第2肋间进行。 （2）肋骨骨折刺破胸膜和肺，气体经活瓣样破口进入胸膜腔，形成张力性气胸并使纵隔移位。闭式引流常选腋中线第5~6肋间或锁骨中线第2肋间。"},{"no":304,"type":"论述题","stem":"患者，女性，56岁，因右上腹绞痛伴发热入院。超声提示胆囊多发结石、胆囊壁增厚。拟行腹腔镜胆囊切除术。\n（1）试述胆囊三角的组成及其临床意义。（5分）\n（2）胆囊动脉的常见来源及其在胆囊三角内的位置如何?术中可能损伤哪些重要结构，并可产生什么后果?（5分）","options":[],"answer":"（1）胆囊三角由胆囊管、肝总管和肝下面共同围成。该三角是胆囊手术中寻找胆囊动脉的重要解剖标志。 （2）胆囊动脉通常起自肝右动脉，常走行于胆囊三角内。术中可能损伤胆总管或肝总管，引起胆汁漏、胆道狭窄；也可能损伤肝右动脉，造成相应肝区缺血或出血。"},{"no":305,"type":"论述题","stem":"患者，男性，52岁，乙型肝炎后肝硬化，近1个月呕血两次。查体：脾大，腹壁静脉曲张。\n（1）门静脉的组成及主要属支有哪些?（5分）\n（2）门静脉高压时门腔静脉之间的主要侧支循环途径及呕血的解剖学基础是什么?（5分）","options":[],"answer":"（1）门静脉由肠系膜上静脉与脾静脉在胰头后方汇合而成。主要属支有肠系膜上静脉、脾静脉、肠系膜下静脉、胃左静脉、胃右静脉、胆囊静脉和附脐静脉。 （2）主要侧支循环有：胃左静脉与食管静脉丛、奇静脉之间；直肠上静脉与直肠下静脉、肛静脉之间；附脐静脉与腹壁浅静脉之间；脾静脉属支与左肾静脉之间。胃左静脉经食管静脉丛回流，食管静脉曲张破裂可致呕血。"},{"no":306,"type":"论述题","stem":"患者，男性，58岁，因便血及排便习惯改变就诊，确诊直肠中段癌，拟行直肠切除术。\n（1）直肠的位置、分部及腹膜覆盖特点如何?（5分）\n（2）直肠的动脉供应和静脉回流如何?直肠癌手术中应注意保护哪些盆腔自主神经，损伤后可能导致什么后果?（5分）","options":[],"answer":"（1）直肠位于骶骨前方、盆腔后部，上端续于乙状结肠，下端续于肛管，可分为上段、中段和下段。直肠上段前面和两侧有腹膜覆盖，中段仅前面有腹膜，下段完全位于腹膜外。直肠并非笔直，而具有骶曲和会阴曲。 （2）直肠动脉主要为直肠上动脉、直肠下动脉及骶正中动脉的分支。直肠上静脉经肠系膜下静脉汇入肝门静脉系；直肠下静脉汇入髂内静脉，属下腔静脉系，两系在直肠静脉丛处吻合。手术中应保护腹下神经、盆内脏神经及下腹下丛等盆腔自主神经。损伤后可出现排尿困难、尿潴留、性功能障碍等。"},{"no":307,"type":"论述题","stem":"患者，男性，70岁，进行性排尿困难3年，夜尿增多。直肠指检：前列腺增大，中央沟变浅。\n（1）前列腺的分叶及毗邻如何?（5分）\n（2）男性尿道如何分部?前列腺增生引起尿潴留的解剖学基础是什么?（5分）","options":[],"answer":"（1）按传统分叶法，前列腺分为前叶、中叶、后叶、左侧叶和右侧叶。前列腺位于膀胱下方，前方为耻骨联合，后方为直肠，两侧为盆侧壁，内有尿道穿过。 （2）男性尿道分为前列腺部、膜部和海绵体部。前列腺增生多发生于中叶和侧叶，压迫尿道前列腺部，使尿道狭窄、排尿困难，并可突入膀胱引起尿潴留。"},{"no":308,"type":"论述题","stem":"患者，男性，45岁，弯腰搬重物后腰痛伴右下肢放射痛。MRI示L4/5椎间盘向右后突出。\n（1）椎间盘的结构、突出方向及受压结构是什么?（5分）\n（2）腰椎穿刺的入路层次及硬膜外麻醉的解剖学基础是什么?（5分）","options":[],"answer":"（1）椎间盘由中央的髓核和周围的纤维环构成。纤维环后外侧较薄弱，髓核多向后外侧突出，压迫同侧脊神经根，引起下腰痛和下肢放射痛。 （2）穿刺针经皮肤、浅筋膜、棘上韧带、棘间韧带、黄韧带、硬膜外隙、硬脊膜和蛛网膜进入蛛网膜下隙。硬膜外麻醉将药物注入硬膜外隙，阻滞经此通过的脊神经根。"},{"no":309,"type":"论述题","stem":"患儿，8岁，跌倒后左肘肿痛、畸形。X线示肱骨髁上骨折，远侧骨折段向后移位。查体发现桡动脉搏动减弱，拇指和示指掌侧感觉减退。\n（1）肘窝的境界和主要内容是什么?肱骨髁上骨折易损伤哪些血管和神经?（5分）\n（2）正中神经持续受损后可出现何种典型手部畸形?其机制是什么?若并发急性骨筋膜室综合征，处理原则是什么?（5分）","options":[],"answer":"（1）肘窝上界为肱骨内、外上髁连线，内侧界为旋前圆肌，外侧界为肱桡肌。主要内容自内侧向外侧依次为正中神经、肱动脉及其分支、肱二头肌腱和桡神经。肱骨髁上骨折易损伤肱动脉和正中神经，也可损伤尺神经或桡神经。 （2）正中神经持续受损后可出现猿掌，表现为鱼际肌萎缩、拇指对掌和掌侧外展障碍。因拇对掌肌、拇短展肌等失神经支配，鱼际变平、拇指趋于与其余四指处于同一平面。立即解除过紧的包扎或外固定；确诊急性骨筋膜室综合征后应急诊行筋膜切开减压，并评估、处理伴发血管损伤。"},{"no":310,"type":"论述题","stem":"患者，男性，72岁，滑倒后右髋疼痛、不能站立。X线示右股骨颈骨折。查体见右下肢短缩并外旋。\n（1）髋关节由哪些结构组成?股骨颈骨折可能损伤哪些主要血供?（5分）\n（2）股三角的境界和内容是什么?股神经、股动脉和股静脉由外侧向内侧如何排列?（5分）","options":[],"answer":"（1）髋关节由髋臼和股骨头构成。成人股骨头血供主要来自旋股内侧动脉的支持带支，旋股外侧动脉及闭孔动脉的股骨头韧带支也参与供血（2分，答出旋股内侧动脉及其支持带支即可）。股骨颈骨折可损伤支持带血管，引起股骨头缺血性坏死。 （2）股三角上界为腹股沟韧带，外侧界为缝匠肌内侧缘，内侧界为长收肌内侧缘。内容有股神经、股动脉及其分支、股静脉及其属支，以及淋巴管和淋巴结。由外侧向内侧依次为股神经、股动脉、股静脉。"}];
+  var TYPES = ['单选题', '填空题', '判断题', '名词解释', '论述题'];
+  var CHOICE_TYPES = { '单选题': true, '判断题': true };
+  var CN_NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  var STORAGE_KEY = 'juxie310.progress.v1';
+
+  var state = Object.create(null);
+  var refs = new Map();
+  var byNo = new Map();
+  var sections = [];
+  var keywords = [];
+  var saveTimer = null;
+  var confirmCb = null;
+  var lastFocus = null;
+  var savedAt = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var saveNote = $('save-note');
+  var saveBtn = $('save-btn');
+  var searchInput = $('search');
+  var searchClear = $('search-clear');
+  var emptyState = $('empty-state');
+  var sectionsHost = $('sections');
+  var overlay = $('confirm-overlay');
+  var confirmTitle = $('confirm-title');
+  var confirmBody = $('confirm-body');
+  var confirmOk = $('confirm-ok');
+  var confirmCancel = $('confirm-cancel');
+  var resultCount = $('result-count');
+
+  // ---------- 小工具 ----------
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function parseOption(raw, idx) {
+    var m = /^([A-Za-z])[.．、]\s*([\s\S]*)$/.exec(String(raw));
+    if (m) return { letter: m[1].toUpperCase(), text: m[2] };
+    return { letter: String.fromCharCode(65 + idx), text: String(raw) };
+  }
+  function highlight(text) {
+    text = String(text == null ? '' : text);
+    if (!keywords.length) return escapeHtml(text);
+    var re = new RegExp(keywords.map(escapeRe).join('|'), 'gi');
+    var out = '', last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      out += escapeHtml(text.slice(last, m.index)) + '<mark>' + escapeHtml(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+    }
+    out += escapeHtml(text.slice(last));
+    return out;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clock(d) { d = d || new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+  function isAnswered(it) {
+    var st = state[it.no];
+    if (!st) return false;
+    if (CHOICE_TYPES[it.type]) return !!st.choice;
+    return !!(st.text && st.text.trim() !== '');
+  }
+
+  // ---------- 预处理数据 ----------
+  for (var di = 0; di < DATA.length; di++) {
+    var it = DATA[di];
+    byNo.set(it.no, it);
+    it._parsed = (it.options || []).map(parseOption);
+    if (it.type === '单选题') {
+      var ansL = String(it.answer).trim();
+      var pL = null;
+      for (var pi = 0; pi < it._parsed.length; pi++) if (it._parsed[pi].letter === ansL) { pL = it._parsed[pi]; break; }
+      it._correctLetter = pL ? ansL : '';
+      it._answerDisplay = pL ? (ansL + '（' + pL.text + '）') : ansL;
+    } else if (it.type === '判断题') {
+      var ansT = String(it.answer).trim();
+      var pT = null;
+      for (var pj = 0; pj < it._parsed.length; pj++) if (it._parsed[pj].text.trim() === ansT) { pT = it._parsed[pj]; break; }
+      if (!pT) { for (var pk = 0; pk < it._parsed.length; pk++) if (it._parsed[pk].letter === ansT) { pT = it._parsed[pk]; break; } }
+      it._correctLetter = pT ? pT.letter : '';
+      it._answerDisplay = ansT;
+    } else {
+      it._correctLetter = '';
+      it._answerDisplay = '';
+    }
+    it._search = [it.type, it.stem, (it.options || []).join(' '), it.answer].join('\n').toLowerCase();
+  }
+
+  // ---------- 渲染 ----------
+  function renderTypeButtons() {
+    var box = $('type-btns'), html = '';
+    for (var i = 0; i < TYPES.length; i++) {
+      var t = TYPES[i], n = 0;
+      for (var j = 0; j < DATA.length; j++) if (DATA[j].type === t) n++;
+      html += '<button type="button" class="type-clear" data-clear-type="' + t + '" title="只清空「' + t + '」的做题记录，不影响其他题型">' +
+        '<span class="tc-ico" aria-hidden="true">🧹</span><span class="tc-name">清空' + t + '</span>' +
+        '<span class="tc-count" data-count-type="' + t + '">已答 0 / ' + n + '</span></button>';
+    }
+    box.innerHTML = html;
+  }
+
+  function questionCardHtml(it) {
+    var no = it.no, body = '';
+    if (CHOICE_TYPES[it.type]) {
+      var tf = it.type === '判断题' ? ' tf' : '';
+      var opts = '';
+      for (var i = 0; i < it._parsed.length; i++) {
+        var p = it._parsed[i];
+        opts += '<button type="button" class="option" data-option="' + no + '" data-letter="' + escapeHtml(p.letter) + '" role="radio" aria-checked="false">' +
+          '<span class="letter" aria-hidden="true">' + escapeHtml(p.letter) + '</span>' +
+          '<span class="opt-text">' + highlight(p.text) + '</span></button>';
+      }
+      // 选择/判断只用被点中选项的颜色表示对错（选对绿、选错红），不显示正确答案，也不显示可见反馈文字。
+      // 为读屏保留一个视觉隐藏的状态文本。
+      body = '<div class="options' + tf + '" role="radiogroup" aria-label="第 ' + no + ' 题选项">' + opts + '</div>' +
+        '<span class="sr-only" data-feedback="' + no + '" role="status" aria-live="polite"></span>';
+    } else {
+      var ph = it.type === '填空题' ? '在这里填写你的答案（多个空可以用分号或换行分隔）' :
+               it.type === '名词解释' ? '写出你的名词解释…' : '写出你的论述要点…';
+      var bigClass = it.type === '论述题' ? ' big' : (it.type === '名词解释' ? ' mid' : '');
+      body = '<div class="text-answer"><textarea class="answer-input' + bigClass + '" id="ta-' + no + '" data-text="' + no + '" rows="1" placeholder="' + escapeHtml(ph) + '" aria-label="第 ' + no + ' 题作答"></textarea></div>' +
+        '<div class="reveal-row"><button type="button" class="answer-toggle" id="toggle-' + no + '" data-toggle="' + no + '" aria-expanded="false" aria-controls="ans-' + no + '">📖 显示本题答案</button></div>' +
+        '<div class="answer-box reveal-box" id="ans-' + no + '" data-answer-box="' + no + '" aria-hidden="true">' +
+        '<span class="ans-label">📖 参考答案：</span><span class="ans-text">' + highlight(it.answer) + '</span></div>';
+    }
+    return '<article class="qcard" id="q-' + no + '" data-no="' + no + '" data-type="' + escapeHtml(it.type) + '">' +
+      '<div class="q-head"><span class="q-no" aria-hidden="true">' + no + '</span><div class="q-stem">' + highlight(it.stem) + '</div></div>' +
+      body + '</article>';
+  }
+
+  function renderSections() {
+    var groups = [], cur = null;
+    for (var i = 0; i < DATA.length; i++) {
+      var it = DATA[i];
+      if (!cur || cur.type !== it.type) { cur = { type: it.type, items: [] }; groups.push(cur); }
+      cur.items.push(it);
+    }
+    var html = '';
+    for (var gi = 0; gi < groups.length; gi++) {
+      var sec = groups[gi], first = sec.items[0].no, last = sec.items[sec.items.length - 1].no;
+      var range = first === last ? ('第 ' + first + ' 题') : ('第 ' + first + '–' + last + ' 题');
+      html += '<section class="section" data-section-type="' + sec.type + '" data-section-index="' + gi + '">' +
+        '<div class="sec-head"><h2 class="sec-title"><span class="sec-cn">' + (CN_NUM[gi] || '') + '、</span>' + sec.type +
+        ' <span class="sec-range">' + range + ' · 共 ' + sec.items.length + ' 题</span></h2>' +
+        '<span class="sec-progress" data-sec-progress="' + gi + '">已答 0 / ' + sec.items.length + '</span></div><div class="qlist">';
+      for (var k = 0; k < sec.items.length; k++) html += questionCardHtml(sec.items[k]);
+      html += '</div></section>';
+    }
+    sectionsHost.innerHTML = html;
+    sections = groups.map(function (sec, idx) {
+      return { type: sec.type, items: sec.items, el: sectionsHost.querySelector('.section[data-section-index="' + idx + '"]'), progEl: sectionsHost.querySelector('[data-sec-progress="' + idx + '"]') };
+    });
+    // build refs
+    for (var d = 0; d < DATA.length; d++) {
+      var item = DATA[d], no = item.no;
+      var card = $('q-' + no);
+      var ref = { card: card, stemEl: card.querySelector('.q-stem') };
+      if (CHOICE_TYPES[item.type]) {
+        ref.optBtns = new Map(); ref.optTextEls = new Map();
+        var btns = card.querySelectorAll('.option');
+        for (var b = 0; b < btns.length; b++) {
+          var btn = btns[b], letter = btn.getAttribute('data-letter');
+          ref.optBtns.set(letter, btn);
+          ref.optTextEls.set(letter, btn.querySelector('.opt-text'));
+        }
+        ref.feedback = card.querySelector('[data-feedback]');
+      } else {
+        ref.textarea = card.querySelector('textarea');
+        ref.toggle = card.querySelector('[data-toggle]');
+        ref.answerBox = card.querySelector('[data-answer-box]');
+        ref.ansTextEl = ref.answerBox.querySelector('.ans-text');
+      }
+      refs.set(no, ref);
+    }
+  }
+
+  // ---------- 状态 UI ----------
+  function autoResize(ta) {
+    ta.style.height = 'auto';
+    var h = ta.scrollHeight + 2;
+    ta.style.height = Math.max(h, 44) + 'px';
+  }
+
+  function updateChoiceUI(no) {
+    var it = byNo.get(no), ref = refs.get(no), st = state[no];
+    var ch = st && st.choice, correct = it._correctLetter;
+    ref.optBtns.forEach(function (btn) {
+      btn.classList.remove('correct', 'wrong');
+      btn.setAttribute('aria-checked', 'false');
+    });
+    if (ref.feedback) ref.feedback.textContent = '';
+    if (!ch) return;
+    var chosen = ref.optBtns.get(ch);
+    if (!chosen) return;
+    chosen.setAttribute('aria-checked', 'true');
+    if (ch === correct) {
+      // 只有选中的正确选项变绿；其他选项保持原样
+      chosen.classList.add('correct');
+      if (ref.feedback) ref.feedback.textContent = '回答正确';
+    } else {
+      // 只有选中的错误选项变红；不标出正确选项，不显示正确答案
+      chosen.classList.add('wrong');
+      if (ref.feedback) ref.feedback.textContent = '回答错误';
+    }
+  }
+
+  function updateRevealUI(no) {
+    var ref = refs.get(no);
+    var on = !!(state[no] && state[no].revealed);
+    ref.answerBox.classList.toggle('show', on);
+    ref.answerBox.setAttribute('aria-hidden', on ? 'false' : 'true');
+    ref.toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+    ref.toggle.classList.toggle('open', on);
+    ref.toggle.textContent = on ? '🙈 收起本题答案' : '📖 显示本题答案';
+  }
+
+  function updateStats() {
+    var counts = {}, done = 0, right = 0;
+    for (var t = 0; t < TYPES.length; t++) counts[TYPES[t]] = { done: 0, total: 0 };
+    for (var i = 0; i < DATA.length; i++) {
+      var it = DATA[i], c = counts[it.type]; c.total++;
+      if (isAnswered(it)) {
+        done++; c.done++;
+        if (CHOICE_TYPES[it.type] && state[it.no].choice === it._correctLetter) right++;
+      }
+    }
+    $('stat-done').textContent = String(done);
+    $('stat-right').textContent = String(right);
+    $('overall-bar').style.width = (DATA.length ? (done / DATA.length * 100) : 0) + '%';
+    for (var k = 0; k < TYPES.length; k++) {
+      var el = sectionsHost.ownerDocument.querySelector('[data-count-type="' + TYPES[k] + '"]');
+      if (el) el.textContent = '已答 ' + counts[TYPES[k]].done + ' / ' + counts[TYPES[k]].total;
+    }
+    for (var s = 0; s < sections.length; s++) {
+      var sec = sections[s], d = 0, vis = 0;
+      for (var q = 0; q < sec.items.length; q++) {
+        var item = sec.items[q];
+        if (isAnswered(item)) d++;
+        if (!refs.get(item.no).card.hidden) vis++;
+      }
+      sec.progEl.textContent = '已答 ' + d + ' / ' + sec.items.length + (keywords.length ? ' · 匹配 ' + vis + ' 题' : '');
+    }
+  }
+
+  // ---------- 持久化 ----------
+  function sanitizeAnswers(ans) {
+    var clean = Object.create(null);
+    if (!ans || typeof ans !== 'object') return clean;
+    for (var i = 0; i < DATA.length; i++) {
+      var it = DATA[i], o = ans[it.no];
+      if (!o || typeof o !== 'object') continue;
+      var out = {};
+      if (CHOICE_TYPES[it.type]) {
+        if (typeof o.choice === 'string' && it._parsed.some(function (p) { return p.letter === o.choice; })) out.choice = o.choice;
+      } else {
+        if (typeof o.text === 'string' && o.text.length > 0) out.text = o.text;
+        if (o.revealed === true) out.revealed = true;
+      }
+      if (Object.keys(out).length) clean[it.no] = out;
+    }
+    return clean;
+  }
+
+  function readSaved() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || obj.v !== 1) return null;
+      return obj;
+    } catch (e) { return null; }
+  }
+
+  function persist(manual, customNote) {
+    try {
+      if (Object.keys(state).length === 0) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, savedAt: new Date().toISOString(), answers: state }));
+      savedAt = new Date();
+      saveNote.classList.remove('error');
+      saveNote.classList.add('saved');
+      saveNote.textContent = customNote || (manual ? ('✓ 已临时保存 ' + clock()) : ('已自动暂存 ' + clock()));
+      if (manual) {
+        saveBtn.classList.remove('flash');
+        void saveBtn.offsetWidth;
+        saveBtn.classList.add('flash');
+      }
+      return true;
+    } catch (e) {
+      saveNote.classList.add('error');
+      saveNote.classList.remove('saved');
+      saveNote.textContent = '⚠️ 保存失败：当前浏览器本地存储不可用';
+      return false;
+    }
+  }
+
+  function scheduleSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTimer = null; persist(false); }, 260);
+  }
+  function flushPending() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; persist(false); }
+  }
+
+  // ---------- 交互：答题 ----------
+  function chooseOption(no, letter) {
+    var st = state[no];
+    if (st && st.choice === letter) {
+      // 再次点击已选中的选项 → 取消选择，恢复未答状态
+      delete st.choice;
+      if (Object.keys(st).length === 0) delete state[no];
+    } else {
+      if (!st) st = state[no] = {};
+      st.choice = letter;
+    }
+    updateChoiceUI(no);
+    updateStats();
+    scheduleSave();
+  }
+
+  function onTextInput(ta) {
+    var no = +ta.getAttribute('data-text');
+    var st = state[no] || (state[no] = {});
+    if (ta.value.trim() === '') delete st.text; else st.text = ta.value;
+    if (Object.keys(st).length === 0) delete state[no];
+    autoResize(ta);
+    updateStats();
+    scheduleSave();
+  }
+
+  function toggleReveal(no) {
+    var st = state[no] || (state[no] = {});
+    if (st.revealed) delete st.revealed; else st.revealed = true;
+    if (Object.keys(st).length === 0) delete state[no];
+    updateRevealUI(no);
+    scheduleSave();
+  }
+
+  sectionsHost.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.option') : null;
+    if (opt) { chooseOption(+opt.getAttribute('data-option'), opt.getAttribute('data-letter')); return; }
+    var tog = e.target.closest ? e.target.closest('[data-toggle]') : null;
+    if (tog) { toggleReveal(+tog.getAttribute('data-toggle')); }
+  });
+  sectionsHost.addEventListener('input', function (e) {
+    var ta = e.target;
+    if (ta && ta.matches && ta.matches('textarea[data-text]')) onTextInput(ta);
+  });
+
+  // ---------- 搜索 ----------
+  var composing = false;
+
+  function applyFilter() {
+    var q = searchInput.value.trim();
+    keywords = q ? q.toLowerCase().split(/[\s\u3000]+/).filter(Boolean) : [];
+    var shown = 0;
+    for (var i = 0; i < DATA.length; i++) {
+      var it = DATA[i], ref = refs.get(it.no), matched;
+      if (!keywords.length) matched = true;
+      else { matched = true; for (var k = 0; k < keywords.length; k++) if (it._search.indexOf(keywords[k]) < 0) { matched = false; break; } }
+      ref.card.hidden = !matched;
+      if (matched) shown++;
+      ref.stemEl.innerHTML = highlight(it.stem);
+      if (CHOICE_TYPES[it.type]) {
+        for (var p = 0; p < it._parsed.length; p++) {
+          var tel = ref.optTextEls.get(it._parsed[p].letter);
+          if (tel) tel.innerHTML = highlight(it._parsed[p].text);
+        }
+      } else {
+        ref.ansTextEl.innerHTML = highlight(it.answer);
+      }
+    }
+    for (var s = 0; s < sections.length; s++) {
+      var sec = sections[s], vis = 0;
+      for (var j = 0; j < sec.items.length; j++) if (!refs.get(sec.items[j].no).card.hidden) vis++;
+      sec.el.hidden = keywords.length > 0 && vis === 0;
+    }
+    searchClear.hidden = !searchInput.value;
+    emptyState.hidden = !(keywords.length > 0 && shown === 0);
+    resultCount.textContent = keywords.length ? ('找到 ' + shown + ' 道相关题目') : ('共 ' + DATA.length + ' 题');
+    updateStats();
+  }
+
+  searchInput.addEventListener('input', function (e) { if (composing || e.isComposing) return; applyFilter(); });
+  searchInput.addEventListener('compositionstart', function () { composing = true; });
+  searchInput.addEventListener('compositionend', function () { composing = false; applyFilter(); });
+  searchClear.addEventListener('click', function () { searchInput.value = ''; applyFilter(); searchInput.focus(); });
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && searchInput.value) { e.preventDefault(); searchInput.value = ''; applyFilter(); }
+  });
+
+  // ---------- 确认对话框 + 清空 ----------
+  function openConfirm(title, body, okText, onOk) {
+    confirmTitle.textContent = title;
+    confirmBody.textContent = body;
+    confirmOk.textContent = okText;
+    confirmCb = onOk;
+    lastFocus = document.activeElement;
+    overlay.hidden = false;
+    confirmCancel.focus();
+  }
+  function closeConfirm() {
+    overlay.hidden = true;
+    confirmCb = null;
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+  confirmCancel.addEventListener('click', closeConfirm);
+  confirmOk.addEventListener('click', function () { var cb = confirmCb; closeConfirm(); if (cb) cb(); });
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeConfirm(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !overlay.hidden) { e.preventDefault(); closeConfirm(); }
+  });
+
+  function resetTextCard(ref) {
+    ref.textarea.value = '';
+    autoResize(ref.textarea);
+  }
+
+  function clearType(type) {
+    var removed = 0;
+    for (var i = 0; i < DATA.length; i++) {
+      var it = DATA[i]; if (it.type !== type) continue;
+      if (state[it.no]) { delete state[it.no]; removed++; }
+      var ref = refs.get(it.no);
+      if (CHOICE_TYPES[it.type]) updateChoiceUI(it.no);
+      else { resetTextCard(ref); updateRevealUI(it.no); }
+    }
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    persist(false, '已清空【' + type + '】的做题记录（' + removed + ' 条）· ' + clock());
+    updateStats();
+  }
+
+  function clearAll() {
+    var removed = 0;
+    for (var i = 0; i < DATA.length; i++) {
+      var it = DATA[i];
+      if (state[it.no]) { delete state[it.no]; removed++; }
+      var ref = refs.get(it.no);
+      if (CHOICE_TYPES[it.type]) updateChoiceUI(it.no);
+      else { resetTextCard(ref); updateRevealUI(it.no); }
+    }
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    persist(false, '已清空全部做题记录（' + removed + ' 条）· ' + clock());
+    updateStats();
+  }
+
+  function askClearType(type) {
+    var total = 0, answered = 0;
+    for (var i = 0; i < DATA.length; i++) if (DATA[i].type === type) { total++; if (isAnswered(DATA[i])) answered++; }
+    var extra = type === '填空题' ? '（含第 201–220 题与第 271–275 题）' : '';
+    openConfirm('清空「' + type + '」的做题记录？',
+      '将清空【' + type + '】' + extra + '共 ' + total + ' 道题的作答（当前已答 ' + answered + ' 题）：包括所选选项、填写的文字和「显示答案」状态。其他题型不受影响。',
+      '确定清空' + type, function () { clearType(type); });
+  }
+
+  function askClearAll() {
+    var answered = 0;
+    for (var i = 0; i < DATA.length; i++) if (isAnswered(DATA[i])) answered++;
+    openConfirm('一键清空全部做题记录？',
+      '将清空全部 ' + DATA.length + ' 道题的做题记录（当前已答 ' + answered + ' 题）：包括单选题、填空题、判断题、名词解释、论述题的作答文字、所选选项和「显示答案」状态。此操作不可撤销。',
+      '确定，全部清空', clearAll);
+  }
+
+  $('type-btns').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-clear-type]') : null;
+    if (btn) askClearType(btn.getAttribute('data-clear-type'));
+  });
+  $('clear-all-btn').addEventListener('click', askClearAll);
+
+  saveBtn.addEventListener('click', function () {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    persist(true);
+  });
+
+  window.addEventListener('pagehide', flushPending);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flushPending(); });
+
+  var rzTimer = null;
+  window.addEventListener('resize', function () {
+    if (rzTimer) clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      for (var i = 0; i < DATA.length; i++) {
+        if (CHOICE_TYPES[DATA[i].type]) continue;
+        var r = refs.get(DATA[i].no); if (!r.card.hidden) autoResize(r.textarea);
+      }
+    }, 100);
+  });
+
+  // ---------- 启动 ----------
+  renderTypeButtons();
+  renderSections();
+
+  // 读取保存的记录
+  var saved = readSaved();
+  if (saved) {
+    var clean = sanitizeAnswers(saved.answers);
+    var ks = Object.keys(clean);
+    for (var ki = 0; ki < ks.length; ki++) state[ks[ki]] = clean[ks[ki]];
+    if (saved.savedAt) { var dt = new Date(saved.savedAt); if (!isNaN(dt.getTime())) savedAt = dt; }
+  }
+  // 应用初始 UI
+  for (var ui = 0; ui < DATA.length; ui++) {
+    var item = DATA[ui], st = state[item.no];
+    if (CHOICE_TYPES[item.type]) {
+      if (st && st.choice) updateChoiceUI(item.no);
+    } else {
+      var ref = refs.get(item.no);
+      if (st && typeof st.text === 'string') ref.textarea.value = st.text;
+      autoResize(ref.textarea);
+      if (st && st.revealed) updateRevealUI(item.no);
+    }
+  }
+  if (savedAt) {
+    saveNote.textContent = '已恢复 ' + clock(savedAt) + ' 的记录';
+    saveNote.classList.add('saved');
+  }
+
+  applyFilter();
+})();
+</script>
+</body>
+</html>
